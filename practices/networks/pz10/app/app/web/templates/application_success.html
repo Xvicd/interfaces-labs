@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Заявка отправлена — ResiliLib{% endblock %}
+{% block content %}
+<section class="panel success-panel">
+  <div class="success-icon">✓</div>
+  <div class="eyebrow">Заявка принята</div>
+  <h1>Публикация отправлена в фонд</h1>
+  <p>Метаданные и PDF-файл переданы модератору. Номер заявки:</p>
+  <div class="application-number">{{ application.id }}</div>
+  <div class="meta">Статус: {{ application.status }} · {{ application.title }}</div>
+  <div class="form-actions centered">
+    <a class="btn primary" href="/">Вернуться в каталог</a>
+    <a class="btn" href="/applications/new">Подать ещё одну</a>
+  </div>
+</section>
+{% endblock %}

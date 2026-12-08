@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лабораторная работа №1 — Прототипы компоновки по макетной сетке</title>
+<style>
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f4f6f8; color: #1e293b; line-height: 1.5; }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+    position: relative;
+  }
+
+  header, footer {
+    grid-column: 1 / -1;
+    background: #1e3a8a;
+    color: #fff;
+    padding: 20px 24px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 { font-size: 20px; font-weight: 700; }
+  header .sub { font-size: 13px; color: #93c5fd; }
+
+  nav { grid-column: 1 / -1; }
+  nav ul {
+    display: flex;
+    gap: 12px;
+    list-style: none;
+    background: #0f172a;
+    padding: 12px 20px;
+    border-radius: 8px;
+    flex-wrap: wrap;
+  }
+  nav a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+  nav a:hover, nav a.active {
+    background: #0284c7;
+    color: #ffffff;
+  }
+
+  /* Слой направляющих 12-колоночной сетки */
+  .grid-overlay {
+    position: fixed;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%; max-width: 1200px;
+    height: 100vh;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+    pointer-events: none;
+    z-index: 999;
+  }
+  .grid-overlay .col {
+    background:
+      repeating-linear-gradient(to bottom,
+        transparent 0, transparent 31px,
+        rgba(56, 189, 248, 0.25) 31px, rgba(56, 189, 248, 0.25) 32px),
+      rgba(239, 68, 68, 0.08);
+    border-left: 1px dashed rgba(239, 68, 68, 0.5);
+    border-right: 1px dashed rgba(239, 68, 68, 0.5);
+  }
+  .grid-overlay .col span {
+    display: block;
+    text-align: center;
+    font-size: 11px;
+    font-family: monospace;
+    font-weight: bold;
+    color: rgba(239, 68, 68, 0.85);
+    padding-top: 4px;
+  }
+  .grid-overlay.hidden { display: none; }
+
+  .grid-toggle {
+    position: fixed;
+    right: 20px; bottom: 20px;
+    z-index: 1000;
+    background: #0f172a;
+    color: #fff;
+    border: 1px solid #38bdf8;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .grid-toggle:hover { background: #0284c7; }
+
+  footer p { font-size: 13px; color: #94a3b8; }
+
+  .card-overview {
+    background: #fff;
+    padding: 24px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .card-overview h2 { font-size: 18px; color: #1e3a8a; margin-bottom: 12px; }
+
+  table.compare-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  table.compare-tbl th, table.compare-tbl td {
+    border: 1px solid #cbd5e1;
+    padding: 10px 14px;
+    text-align: center;
+  }
+  table.compare-tbl th {
+    background: #0f172a;
+    color: #fff;
+    font-weight: 600;
+  }
+  table.compare-tbl td:first-child {
+    text-align: left;
+    font-weight: 600;
+    background: #f8fafc;
+  }
+  table.compare-tbl tr:nth-child(even) td {
+    background: #f1f5f9;
+  }
+  .winner {
+    background: #dcfce7 !important;
+    font-weight: 700;
+    color: #166534;
+  }
+
+  .btn-link {
+    display: inline-block;
+    padding: 8px 16px;
+    background: #0284c7;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  .btn-link:hover { background: #0369a1; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Лабораторная работа №1 по дисциплине ПЧМИ</h1>
+      <div class="sub">Тема: «Создание прототипов вариантов компоновки страницы по макетной сетке и выбор оптимального варианта»</div>
+    </div>
+    <div style="font-size:12px; text-align:right;">
+      Студент: Гиндуллин И.С. • Группа: ИВТ-ПО-401Б<br>
+      Преподаватель: Насыров Р.В. • УУНиТ 2026
+    </div>
+  </header>
+
+  <nav>
+    <ul>
+      <li><a href="index.html" class="active">Обзор и сравнение прототипов</a></li>
+      <li><a href="prototype1.html">Открыть Прототип 1</a></li>
+      <li><a href="prototype2.html">Открыть Прототип 2</a></li>
+      <li><a href="prototype3.html">Открыть Прототип 3</a></li>
+    </ul>
+  </nav>
+
+  <div class="card-overview" style="grid-column: 1 / -1;">
+    <h2>1. Цель и задачи лабораторной работы</h2>
+    <p><strong>Цель:</strong> Научиться создавать прототипы альтернативных вариантов компоновки веб-страницы на основе 12-колоночной макетной сетки, сравнивать построенные прототипы по формализованным критериям и обоснованно выбирать оптимальный вариант для проектируемой системы «Электронная библиотека научных публикаций с интеллектуальным поиском» (ResiliLib).</p>
+    <p style="margin-top:8px;"><strong>Параметры сетки:</strong> 12 колонок, ширина контейнера 1200 px, отступ между колонками (gutter) 24 px, боковые поля (padding) 16 px. В каждом прототипе предусмотрен интерактивный слой направляющих (кнопка переключения сетки в правом нижнем углу).</p>
+  </div>
+
+  <!-- Карточки 3 прототипов -->
+  <div class="card-overview" style="grid-column: span 4;">
+    <h3>Прототип 1: Двухколоночный</h3>
+    <p style="font-size:13px; color:#64748b; margin:8px 0 12px;">Контент (8 колонок) + Боковая панель фасетных фильтров (4 колонки). Традиционное решение для каталожной выдачи.</p>
+    <a href="prototype1.html" class="btn-link">Открыть Прототип 1 →</a>
+  </div>
+
+  <div class="card-overview" style="grid-column: span 4; border: 2px solid #0284c7;">
+    <span style="font-size:11px; background:#0284c7; color:#fff; padding:2px 6px; border-radius:3px; font-weight:700;">ВЫБОР ЭКСПЕРТИЗЫ</span>
+    <h3 style="margin-top:6px;">Прототип 2: Одноколоночный</h3>
+    <p style="font-size:13px; color:#64748b; margin:8px 0 12px;">Hero-поиск (12 кол.) + Галерея направлений (4+4+4 кол.) + CTA (12 кол.). Оптимальная визуальная иерархия и адаптивность.</p>
+    <a href="prototype2.html" class="btn-link" style="background:#16a34a;">Открыть Прототип 2 →</a>
+  </div>
+
+  <div class="card-overview" style="grid-column: span 4;">
+    <h3>Прототип 3: Мозаичный</h3>
+    <p style="font-size:13px; color:#64748b; margin:8px 0 12px;">Крупная карточка (6 кол.) + 2 малые (по 3 кол.) + ряд карточек (по 4 кол.). Высокая плотность, но сложнее мобильная адаптация.</p>
+    <a href="prototype3.html" class="btn-link">Открыть Прототип 3 →</a>
+  </div>
+
+  <!-- Таблица критериев -->
+  <div class="card-overview" style="grid-column: 1 / -1;">
+    <h2>2. Экспертное сравнение прототипов по формализованным критериям</h2>
+    <p style="font-size:13px; color:#64748b;">Оценка проведена по 5-балльной шкале (1 — неудовлетворительно, 5 — отлично):</p>
+    
+    <table class="compare-tbl">
+      <thead>
+        <tr>
+          <th>Критерий оценки</th>
+          <th>Прототип 1 (Двухколоночный)</th>
+          <th>Прототип 2 (Одноколоночный секционный)</th>
+          <th>Прототип 3 (Мозаичный / Карточки)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1. Читаемость (удобство восприятия контента)</td>
+          <td>4</td>
+          <td class="winner">5</td>
+          <td>3</td>
+        </tr>
+        <tr>
+          <td>2. Визуальная иерархия (выделение главного RAG-поиска)</td>
+          <td>3</td>
+          <td class="winner">5</td>
+          <td>4</td>
+        </tr>
+        <tr>
+          <td>3. Баланс и ритм (равномерность размещения модулей)</td>
+          <td>4</td>
+          <td class="winner">5</td>
+          <td>3</td>
+        </tr>
+        <tr>
+          <td>4. Адаптивность (простота перестроения на мобильные устройства)</td>
+          <td>4</td>
+          <td class="winner">5</td>
+          <td>3</td>
+        </tr>
+        <tr>
+          <td>5. Трудоёмкость вёрстки (число исключений и медиа-правил)</td>
+          <td>4</td>
+          <td class="winner">5</td>
+          <td>3</td>
+        </tr>
+        <tr style="font-size:15px;">
+          <td>ИТОГОВЫЙ БАЛЛ</td>
+          <td>19 / 25</td>
+          <td class="winner">25 / 25 (Победитель)</td>
+          <td>16 / 25</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="background:#f8fafc; border-left:4px solid #16a34a; padding:12px 16px; margin-top:12px; font-size:13px;">
+      <strong>Обоснование выбора:</strong> Прототип 2 («Одноколоночный секционный») набрал максимальный балл (25 из 25). Он наилучшим образом соответствует назначению главной страницы цифровой библиотеки ResiliLib: доминирующий Hero-блок сразу фокусирует внимание на строке RAG-поиска (F-паттерн), галерея карточек 4+4+4 дает структурированный вход в фонды, а одноколоночная структура линейно и без искажений масштабируется на мобильные экраны медиа-запросом <code>@media (max-width: 768px)</code>.
+    </div>
+  </div>
+
+  <footer>
+    <p>ResiliLib — Уфимский университет науки и технологий (УУНиТ), 2026. Кафедра ТКС.</p>
+    <p>Отчет и исходные прототипы подготовлены студентом гр. ИВТ-ПО-401Б Гиндуллиным И.С.</p>
+  </footer>
+</div>
+</body>
+</html>

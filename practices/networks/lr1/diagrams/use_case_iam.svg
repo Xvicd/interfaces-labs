@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 750" width="1300" height="750" style="background:#0F172A; font-family:'Segoe UI', Roboto, Helvetica, sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000000" flood-opacity="0.4"/>
+    </filter>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+  </defs>
+
+  <text x="650" y="45" text-anchor="middle" fill="#F8FAFC" font-size="24" font-weight="700">ДИАГРАММА ВАРИАНТОВ ИСПОЛЬЗОВАНИЯ (USE CASE)</text>
+  <text x="650" y="75" text-anchor="middle" fill="#38BDF8" font-size="15" font-weight="600">Контекст 1: Управление доступом и аутентификацией • IAM Service</text>
+
+  
+    <rect x="270" y="130" width="800" height="580" rx="16" fill="#1E293B" stroke="#475569" stroke-width="2" filter="url(#shadow)"/>
+    <rect x="270" y="130" width="800" height="44" rx="16" fill="#334155"/>
+    <text x="670" y="158" text-anchor="middle" fill="#F8FAFC" font-size="16" font-weight="700">СИСТЕМНАЯ ГРАНИЦА: IAM Subsystem Boundary</text>
+    
+  <line x1="140" y1="240" x2="520" y2="230" stroke="#94A3B8" stroke-width="2"/><line x1="140" y1="240" x2="520" y2="350" stroke="#94A3B8" stroke-width="2"/>
+            <line x1="520" y1="470" x2="520" y2="350" stroke="#F59E0B" stroke-width="2" stroke-dasharray="6,6" marker-end="url(#arrowOrange)"/>
+            <rect x="480" y="399" width="80" height="22" rx="4" fill="#0F172A" stroke="#F59E0B" stroke-width="1"/>
+            <text x="520" y="414" text-anchor="middle" fill="#F59E0B" font-size="11" font-weight="700">&lt;&lt;extend&gt;&gt;</text>
+            <line x1="140" y1="460" x2="520" y2="590" stroke="#94A3B8" stroke-width="2"/><line x1="520" y1="350" x2="1160" y2="255" stroke="#94A3B8" stroke-width="2"/>
+  
+        <g id="UC-IAM-01" filter="url(#shadow)">
+          <ellipse cx="520" cy="230" rx="160" ry="42" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+          <text x="520" y="222" text-anchor="middle" fill="#38BDF8" font-size="12" font-weight="700">«UC-IAM-01»</text>
+          <text x="520" y="242" text-anchor="middle" fill="#F1F5F9" font-size="13" font-weight="600">Регистрация нового аккаунта</text>
+        </g>
+        
+        <g id="UC-IAM-02" filter="url(#shadow)">
+          <ellipse cx="520" cy="350" rx="160" ry="42" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+          <text x="520" y="342" text-anchor="middle" fill="#38BDF8" font-size="12" font-weight="700">«UC-IAM-02»</text>
+          <text x="520" y="362" text-anchor="middle" fill="#F1F5F9" font-size="13" font-weight="600">Аутентификация и выпуск токенов</text>
+        </g>
+        
+        <g id="UC-IAM-03" filter="url(#shadow)">
+          <ellipse cx="520" cy="470" rx="160" ry="42" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+          <text x="520" y="462" text-anchor="middle" fill="#38BDF8" font-size="12" font-weight="700">«UC-IAM-03»</text>
+          <text x="520" y="482" text-anchor="middle" fill="#F1F5F9" font-size="13" font-weight="600">Двухфакторная проверка (2FA)</text>
+        </g>
+        
+        <g id="UC-IAM-04" filter="url(#shadow)">
+          <ellipse cx="520" cy="590" rx="160" ry="42" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+          <text x="520" y="582" text-anchor="middle" fill="#38BDF8" font-size="12" font-weight="700">«UC-IAM-04»</text>
+          <text x="520" y="602" text-anchor="middle" fill="#F1F5F9" font-size="13" font-weight="600">Управление ролями пользователей</text>
+        </g>
+        
+  
+        <g transform="translate(110, 200)">
+          <circle cx="30" cy="18" r="16" fill="#38BDF8" stroke="#0284C7" stroke-width="2"/>
+          <line x1="30" y1="34" x2="30" y2="72" stroke="#38BDF8" stroke-width="3"/>
+          <line x1="10" y1="50" x2="50" y2="50" stroke="#38BDF8" stroke-width="3"/>
+          <line x1="30" y1="72" x2="14" y2="105" stroke="#38BDF8" stroke-width="3"/>
+          <line x1="30" y1="72" x2="46" y2="105" stroke="#38BDF8" stroke-width="3"/>
+          <text x="30" y="128" text-anchor="middle" fill="#F8FAFC" font-size="14" font-weight="700">Пользователь</text>
+          <text x="30" y="146" text-anchor="middle" fill="#94A3B8" font-size="11">Исследователь / Автор</text>
+        </g>
+        
+        <g transform="translate(110, 420)">
+          <circle cx="30" cy="18" r="16" fill="#38BDF8" stroke="#0284C7" stroke-width="2"/>
+          <line x1="30" y1="34" x2="30" y2="72" stroke="#38BDF8" stroke-width="3"/>
+          <line x1="10" y1="50" x2="50" y2="50" stroke="#38BDF8" stroke-width="3"/>
+          <line x1="30" y1="72" x2="14" y2="105" stroke="#38BDF8" stroke-width="3"/>
+          <line x1="30" y1="72" x2="46" y2="105" stroke="#38BDF8" stroke-width="3"/>
+          <text x="30" y="128" text-anchor="middle" fill="#F8FAFC" font-size="14" font-weight="700">Администратор</text>
+          <text x="30" y="146" text-anchor="middle" fill="#94A3B8" font-size="11">Security Admin</text>
+        </g>
+        
+        <g transform="translate(1130, 220)">
+          <rect x="5" y="5" width="50" height="60" rx="8" fill="#F59E0B" stroke="#D97706" stroke-width="2"/>
+          <line x1="12" y1="20" x2="48" y2="20" stroke="#FFFFFF" stroke-width="2"/>
+          <line x1="12" y1="35" x2="48" y2="35" stroke="#FFFFFF" stroke-width="2"/>
+          <circle cx="20" cy="50" r="3" fill="#FFFFFF"/>
+          <circle cx="30" cy="50" r="3" fill="#FFFFFF"/>
+          <text x="30" y="85" text-anchor="middle" fill="#F8FAFC" font-size="13" font-weight="700">OIDC Provider</text>
+          <text x="30" y="102" text-anchor="middle" fill="#FBBF24" font-size="11">SSO Сервис</text>
+        </g>
+        
+</svg>

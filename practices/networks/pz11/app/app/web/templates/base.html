@@ -1,0 +1,39 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ResiliLib{% endblock %}</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/pages.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand brand-link" href="/">
+    <div class="logo">RL</div>
+    <div>
+      <div class="brand-title">ResiliLib / PZ11</div>
+      <div class="brand-sub">Электронная библиотека · Jinja UI</div>
+    </div>
+  </a>
+  <nav class="nav">
+    <a class="nav-btn {% if active == 'catalog' %}active{% endif %}" href="/">Каталог</a>
+    <a class="nav-btn {% if active == 'qa' %}active{% endif %}" href="/qa">Интеллект Q&amp;A</a>
+    <a class="nav-btn accent" href="/applications/new">+ Заявка в фонд</a>
+    <a class="nav-btn" href="/docs">API (Swagger)</a>
+  </nav>
+  <div class="user">
+    <div class="avatar">ИГ</div>
+    <div><b>Гиндуллин И.С.</b><span>Исследователь</span></div>
+  </div>
+</header>
+<main class="page">
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">
+  ResiliLib · PZ11 · тестирование API · <a href="/docs">Swagger API</a>
+</footer>
+</body>
+</html>
+
+

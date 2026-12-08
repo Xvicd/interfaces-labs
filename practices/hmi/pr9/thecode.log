@@ -1,0 +1,17 @@
+2026-11-13 00:18:53 DEBUG    resilib: Запуск демонстрационного модуля ResiliLib
+2026-11-13 00:18:53 INFO     resilib: Открыт экран каталога публикаций
+2026-11-13 00:18:53 INFO     resilib: Выполнен гибридный поиск: HNSW + FTS / RRF
+2026-11-13 00:18:53 DEBUG    resilib: Найдено публикаций: 24, сортировка по RRF
+2026-11-13 00:18:53 WARNING  resilib: Similarity Threshold снижен до 0.62
+2026-11-13 00:18:53 INFO     resilib: Пользователь открыл карточку публикации #1
+2026-11-13 00:18:53 DEBUG    resilib: Запрошен PDF: article_1.pdf, страница 14
+2026-11-13 00:18:53 ERROR    resilib: Ошибка при расчёте метрики релевантности
+Traceback (most recent call last):
+  File "D:\Git Cloned\interfaces Labs\workspace\methodichki\assets\ПЧМИ\pz9\python_logging_demo.py", line 33, in <module>
+    result = 1 / 0
+             ~~^~~
+ZeroDivisionError: division by zero
+2026-11-13 00:18:53 ERROR    resilib: Ошибка загрузки PDF: timeout 2500 ms
+2026-11-13 00:18:53 WARNING  resilib: Circuit Breaker переключил поиск в FTS-fallback
+2026-11-13 00:18:53 INFO     resilib: Ответ RAG-контура сформирован за 2.4 с
+2026-11-13 00:18:53 DEBUG    resilib: Обновлён кэш семантических запросов

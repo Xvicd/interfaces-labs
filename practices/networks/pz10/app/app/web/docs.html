@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ResiliLib API — Swagger UI</title>
+  <link rel="stylesheet" href="/static/swagger/swagger-ui.css">
+  <style>
+    html { box-sizing: border-box; overflow-y: scroll; }
+    *, *::before, *::after { box-sizing: inherit; }
+    body { margin: 0; background: #fafafa; }
+    .swagger-ui .topbar { background: #0f172a; }
+    .swagger-ui .topbar .download-url-wrapper .select-label { color: #cbd5e1; }
+    .swagger-ui .info .title { color: #0f172a; }
+    .swagger-ui .info .title small.version-stamp { background: #1d4ed8; }
+    .swagger-ui .opblock-tag { font-size: 20px; }
+  </style>
+</head>
+<body>
+<div id="swagger-ui"></div>
+<script src="/static/swagger/swagger-ui-bundle.js"></script>
+<script>
+  const ui = SwaggerUIBundle({
+    url: "/openapi.json",
+    dom_id: "#swagger-ui",
+    deepLinking: true,
+    presets: [SwaggerUIBundle.presets.apis],
+    layout: "BaseLayout",
+    tryItOutEnabled: true,
+    docExpansion: "list",
+    defaultModelsExpandDepth: 0,
+    displayRequestDuration: true,
+    filter: true,
+    operationsSorter: "method",
+    tagsSorter: "alpha",
+  });
+  window.ui = ui;
+
+  // Для демонстрации: /docs?expand=1 автоматически раскрывает первый метод.
+  const params = new URLSearchParams(location.search);
+  if (params.get("expand") === "1") {
+    let attempts = 0;
+    const timer = setInterval(() => {
+      const first = document.querySelector(".opblock-summary");
+      if (first) {
+        first.click();
+        clearInterval(timer);
+      }
+      if (++attempts > 20) clearInterval(timer);
+    }, 350);
+  }
+
+  // Для демонстрации: /docs?execute=1#/Catalog/searchPublications
+  // раскрывает операцию и нажимает Execute, чтобы показать реальный ответ.
+  if (params.get("execute") === "1") {
+    let attempts = 0;
+    const timer = setInterval(() => {
+      const button = document.querySelector(".opblock.is-open .execute");
+      if (button) {
+        button.click();
+        clearInterval(timer);
+      }
+      if (++attempts > 30) clearInterval(timer);
+    }, 400);
+  }
+</script>
+</body>
+</html>

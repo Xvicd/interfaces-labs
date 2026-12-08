@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ResiliLib — приложение</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">RL</div>
+    <div>
+      <div class="brand-title">ResiliLib / LIB-AI-RAG</div>
+      <div class="brand-sub">Электронная библиотека научных публикаций</div>
+    </div>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" data-screen="catalog">Каталог</button>
+    <button class="nav-btn" data-screen="qa">Интеллект Q&amp;A</button>
+    <button class="nav-btn accent" id="openApplication">+ Заявка в фонд</button>
+  </nav>
+  <div class="user">
+    <div class="avatar">ИГ</div>
+    <div><b>Гиндуллин И.С.</b><span>Исследователь</span></div>
+  </div>
+</header>
+
+<main>
+  <section class="screen active" id="catalog">
+    <aside class="facets">
+      <div class="facets-head"><b>Фасетные фильтры</b><button class="link" id="resetFilters">Сброс</button></div>
+      <div class="facet">
+        <div class="facet-title">Период издания</div>
+        <div class="range-row"><span>2018</span><span>2026</span></div>
+        <input type="range" min="2018" max="2026" value="2026">
+      </div>
+      <div class="facet">
+        <div class="facet-title">Рубрики УДК</div>
+        <label class="check"><input type="checkbox" checked> 004.8 Искусственный интеллект</label>
+        <label class="check"><input type="checkbox" checked> 004.7 Телекоммуникации</label>
+        <label class="check"><input type="checkbox"> 004.4 Разработка ПО</label>
+      </div>
+      <div class="facet">
+        <div class="facet-title">Тип источника</div>
+        <label class="check"><input type="checkbox" checked> Статья ВАК / Scopus</label>
+        <label class="check"><input type="checkbox" checked> Монография</label>
+        <label class="check"><input type="checkbox"> Отчёт НИОКР</label>
+      </div>
+    </aside>
+
+    <section class="results">
+      <div class="search-row">
+        <input id="searchInput" type="search" autocomplete="off"
+               placeholder="Семантический поиск: методика, термин или концепция…">
+        <button class="btn primary" id="searchBtn">Найти</button>
+      </div>
+      <div class="meta-row">
+        <span id="resultsMeta">Загрузка каталога…</span>
+        <span class="chip blue">RRF · порог 0,70</span>
+      </div>
+      <div id="cards" class="cards"></div>
+    </section>
+
+    <aside class="detail" id="detail">
+      <div class="detail-label">Карточка статьи</div>
+      <h2 id="detailTitle">Выберите публикацию</h2>
+      <div class="detail-authors" id="detailAuthors"></div>
+      <div class="badges">
+        <span class="chip green">HNSW pgvector</span>
+        <span class="chip amber" id="detailYear">2026</span>
+      </div>
+      <div class="detail-block"><h3>Аннотация</h3><p id="detailAbstract"></p></div>
+      <div class="detail-block"><h3>Метаданные</h3>
+        <div class="meta-grid"><span>DOI</span><span id="detailDoi">—</span><span>Цитирований</span><span id="detailCitations">—</span><span>Статус</span><span id="detailStatus">—</span></div>
+      </div>
+      <div class="detail-actions">
+        <button class="btn primary wide" id="downloadBtn">↓ Скачать оригинал (PDF)</button>
+        <button class="btn wide" id="askAboutBtn">💬 Задать вопрос ассистенту</button>
+      </div>
+    </aside>
+  </section>
+
+  <section class="screen" id="qa">
+    <div class="qa-main">
+      <div class="qa-card">
+        <div class="qa-head"><div class="icon">?</div><div><h2>Интеллект Q&amp;A по фонду</h2><p>Гибридный поиск и ответ с проверяемыми цитатами</p></div></div>
+        <div class="qa-input-row">
+          <input id="qaInput" type="text" autocomplete="off" placeholder="Сформулируйте исследовательский вопрос…">
+          <button class="btn primary" id="askBtn">Отправить</button>
+        </div>
+        <div class="hint">Ответ строится по публикациям фонда; цитата открывает первоисточник.</div>
+        <div id="qaWaiting" class="waiting hidden"><span class="dots"><i></i><i></i><i></i></span> Поиск источников и синтез ответа…</div>
+        <article id="qaAnswer" class="answer hidden">
+          <div class="answer-label">Синтезированный ответ</div>
+          <div class="answer-text" id="answerText"></div>
+          <div class="answer-foot"><span id="answerMeta"></span><span class="chip green" id="confidence">—</span></div>
+        </article>
+      </div>
+    </div>
+    <aside class="sources">
+      <div class="sources-head"><b>Источники</b><span class="chip blue" id="sourcesCount">0</span></div>
+      <div id="sourcesList" class="sources-list"><div class="muted">Задайте вопрос, чтобы увидеть цитаты.</div></div>
+      <div class="history"><b>История диалога</b><div class="muted small">В текущей сессии вопросов пока нет.</div></div>
+    </aside>
+  </section>
+</main>
+
+<div class="overlay hidden" id="applicationModal">
+  <div class="dialog">
+    <div class="dialog-head">
+      <div><h2>Заявка на добавление публикации в фонд</h2><p>Диалог Д1 · метаданные и прикрепление PDF</p></div>
+      <button class="close" id="closeModal">×</button>
+    </div>
+    <div id="formBody">
+      <div class="form-grid">
+        <div class="field full"><label for="fTitle">Заглавие статьи *</label><input id="fTitle" placeholder="Полное название публикации"></div>
+        <div class="field"><label for="fAuthors">Авторы *</label><input id="fAuthors" placeholder="Фамилия И.О., …"></div>
+        <div class="field"><label for="fDoi">DOI *</label><input id="fDoi" placeholder="10.xxxx/…"></div>
+        <div class="field full"><label for="fReason">Обоснование *</label><textarea id="fReason" placeholder="Почему публикация соответствует тематике фонда"></textarea></div>
+        <div class="field full">
+          <label>Прикреплённый файл</label>
+          <div class="attach"><span class="pdf">PDF</span><span><b>Полный текст статьи</b><br>Только PDF, до 50 МБ</span><button class="btn" id="attachBtn">Прикрепить PDF</button></div>
+          <div class="file hidden" id="fileChip"><span id="fileName">article.pdf</span><button class="link" id="removeFile">Удалить</button></div>
+        </div>
+      </div>
+      <div class="dialog-foot"><button class="btn" id="cancelModal">Отмена</button><button class="btn primary" id="submitApplication">Отправить заявку</button></div>
+    </div>
+    <div class="success hidden" id="formSuccess">
+      <div class="check">✓</div><h3>Заявка отправлена</h3><p>Метаданные и PDF переданы модератору фонда.</p><div class="num" id="applicationNumber">—</div>
+      <button class="btn primary" id="closeSuccess">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="pdfModal">
+  <div class="pdf-dialog">
+    <div class="pdf-head"><b id="pdfTitle">Публикация</b><button class="close" id="closePdf">×</button></div>
+    <div class="pdf-page">
+      <div class="pdf-journal">ResiliLib · полнотекстовый просмотр</div>
+      <h1 id="pdfPageTitle"></h1>
+      <p id="pdfPageAbstract"></p>
+      <div class="pdf-highlight">Фрагмент, на который ссылается ответ ассистента. Страница 14.</div>
+      <p>Полный текст доступен в демонстрационном просмотрщике. В промышленной версии PDF открывается из MinIO S3 через подписанный URL.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Каталог — ResiliLib{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Электронный фонд</div>
+    <h1>Каталог публикаций</h1>
+    <p>Поиск по названию, аннотации и авторам. Данные приходят из SQLite и рендерятся Jinja2.</p>
+  </div>
+  <a class="btn primary" href="/applications/new">+ Заявка в фонд</a>
+</div>
+
+<form class="searchbar" method="get" action="/">
+  <input name="q" value="{{ q }}" type="search" placeholder="Семантический поиск: методика, термин или концепция…">
+  <button class="btn primary" type="submit">Найти</button>
+</form>
+
+{% if error %}
+  <div class="alert">{{ error }}</div>
+{% endif %}
+
+<div class="result-meta">
+  <span>{% if q %}Найдено: {{ count }} по запросу «{{ q }}»{% else %}В каталоге публикаций: {{ count }}{% endif %}</span>
+  <span class="chip blue">Jinja2 · серверный рендеринг</span>
+</div>
+
+<div class="pub-list">
+  {% for publication in publications %}
+    <a class="pub-row" href="/publications/{{ publication.id }}">
+      <div class="pub-main">
+        <h2>{{ publication.title }}</h2>
+        <div class="meta">{{ publication.authors }} · {{ publication.year }} · DOI: {{ publication.doi }}</div>
+        <p>{{ publication.abstract }}</p>
+      </div>
+      <div class="pub-side">
+        <span class="chip green">{{ publication.citations }} цит.</span>
+        <span class="arrow">→</span>
+      </div>
+    </a>
+  {% else %}
+    <div class="empty">Ничего не найдено. Попробуйте другой запрос.</div>
+  {% endfor %}
+</div>
+{% endblock %}

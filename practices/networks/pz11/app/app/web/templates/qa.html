@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Q&A — ResiliLib{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Интеллект Q&amp;A</div>
+    <h1>Вопросы к фонду</h1>
+    <p>Ответ формируется по найденным публикациям; источники открываются в каталоге.</p>
+  </div>
+</div>
+
+<section class="panel qa-panel">
+  <form method="post" action="/qa" class="qa-form">
+    <label for="question">Исследовательский вопрос</label>
+    <div class="qa-row">
+      <input id="question" name="question" value="{{ question }}" placeholder="Например: что обеспечивает отказоустойчивость RAG-контура?" required>
+      <button class="btn primary" type="submit">Отправить</button>
+    </div>
+    {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+    <div class="hint">Ответ строится по публикациям фонда, цитаты ведут на карточки статей.</div>
+  </form>
+
+  {% if answer %}
+    <article class="answer">
+      <div class="answer-label">Синтезированный ответ</div>
+      <p>{{ answer }}</p>
+      <div class="answer-foot">
+        <span>Источников: {{ citations|length }}</span>
+        <span class="chip green">Confidence: {{ (confidence * 100)|round|int }}%</span>
+      </div>
+    </article>
+
+    {% if citations %}
+      <div class="citations">
+        <h2 class="section-title">Источники</h2>
+        {% for citation in citations %}
+          <a class="citation" href="/publications/{{ citation.publication_id }}">
+            <b>[{{ loop.index }}] {{ citation.title }}</b>
+            <span>{{ citation.authors }}, {{ citation.year }} · стр. {{ citation.page }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

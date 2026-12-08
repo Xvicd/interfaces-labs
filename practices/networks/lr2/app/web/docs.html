@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LR2 — Swagger сервисов</title>
+<style>
+body{margin:0;background:#f1f5f9;color:#0f172a;font:15px/1.5 "Segoe UI",Arial,sans-serif}header{background:#0f172a;color:#e2e8f0;padding:24px 32px}header h1{margin:0;font-size:24px}header p{margin:6px 0 0;color:#94a3b8;font-size:13px}
+main{max-width:1050px;margin:28px auto;padding:0 22px 40px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:16px}.card h2{margin:4px 0 5px;font-size:17px}.card p{color:#64748b;font-size:12.5px;margin:0 0 10px}
+a{display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:13px;font-weight:600}
+.note{margin-top:18px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;border-radius:10px;padding:12px;font-size:12.5px}
+code{font-family:Consolas,monospace}
+</style></head>
+<body><header><h1>LR2 — документация пяти сервисов</h1><p>У каждого сервиса собственный OpenAPI и Swagger UI</p></header>
+<main>
+<div class="grid">
+<section class="card"><h2>IAM</h2><p>Аутентификация и роли RBAC.</p><a href="http://127.0.0.1:8031/docs">Swagger :8031</a></section>
+<section class="card"><h2>Catalog</h2><p>Публикации и метаданные.</p><a href="http://127.0.0.1:8032/docs">Swagger :8032</a></section>
+<section class="card"><h2>Q&amp;A</h2><p>Ответы по публикациям, вызов каталога по HTTP.</p><a href="http://127.0.0.1:8033/docs">Swagger :8033</a></section>
+<section class="card"><h2>Applications</h2><p>Заявки в фонд.</p><a href="http://127.0.0.1:8034/docs">Swagger :8034</a></section>
+<section class="card"><h2>Ingestion</h2><p>Регистрация PDF-заданий.</p><a href="http://127.0.0.1:8035/docs">Swagger :8035</a></section>
+<section class="card"><h2>Gateway</h2><p>Единая точка входа для всех API.</p><a href="http://127.0.0.1:8030/">Открыть Gateway</a></section>
+</div>
+<div class="note">Проверка: <code>GET http://127.0.0.1:8030/health</code>; пример запроса — <code>GET /api/v1/publications?q=RAG</code> через :8030.</div>
+</main></body></html>

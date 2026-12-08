@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ЛР1 — Прототип 3: Мозаичная компоновка</title>
+<style>
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f4f6f8; color: #1e293b; line-height: 1.5; }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+    position: relative;
+  }
+
+  header, footer {
+    grid-column: 1 / -1;
+    background: #1e3a8a;
+    color: #fff;
+    padding: 20px 24px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 { font-size: 20px; font-weight: 700; }
+  header .sub { font-size: 13px; color: #93c5fd; }
+
+  nav { grid-column: 1 / -1; }
+  nav ul {
+    display: flex;
+    gap: 12px;
+    list-style: none;
+    background: #0f172a;
+    padding: 12px 20px;
+    border-radius: 8px;
+    flex-wrap: wrap;
+  }
+  nav a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+  nav a:hover, nav a.active {
+    background: #0284c7;
+    color: #ffffff;
+  }
+
+  /* Слой направляющих 12-колоночной сетки */
+  .grid-overlay {
+    position: fixed;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%; max-width: 1200px;
+    height: 100vh;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+    pointer-events: none;
+    z-index: 999;
+  }
+  .grid-overlay .col {
+    background:
+      repeating-linear-gradient(to bottom,
+        transparent 0, transparent 31px,
+        rgba(56, 189, 248, 0.25) 31px, rgba(56, 189, 248, 0.25) 32px),
+      rgba(239, 68, 68, 0.08);
+    border-left: 1px dashed rgba(239, 68, 68, 0.5);
+    border-right: 1px dashed rgba(239, 68, 68, 0.5);
+  }
+  .grid-overlay .col span {
+    display: block;
+    text-align: center;
+    font-size: 11px;
+    font-family: monospace;
+    font-weight: bold;
+    color: rgba(239, 68, 68, 0.85);
+    padding-top: 4px;
+  }
+  .grid-overlay.hidden { display: none; }
+
+  .grid-toggle {
+    position: fixed;
+    right: 20px; bottom: 20px;
+    z-index: 1000;
+    background: #0f172a;
+    color: #fff;
+    border: 1px solid #38bdf8;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .grid-toggle:hover { background: #0284c7; }
+
+  footer p { font-size: 13px; color: #94a3b8; }
+
+  section.mosaic {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+    background: none;
+    padding: 0;
+  }
+  .card {
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+  }
+  .card h3 { font-size: 15px; color: #1e3a8a; margin-bottom: 6px; }
+  .card p { font-size: 13px; color: #64748b; }
+
+  /* Крупная карточка (span 6) */
+  .card.big {
+    grid-column: span 6;
+    background: linear-gradient(135deg, #f0fdf4 0%, #e2e8f0 100%);
+    border-color: #86efac;
+  }
+  .card.big h3 { font-size: 18px; color: #166534; }
+
+  /* Малые карточки (span 3) */
+  .card.small {
+    grid-column: span 3;
+    background: #f8fafc;
+  }
+
+  /* Средние карточки (span 4) */
+  .card.medium {
+    grid-column: span 4;
+  }
+
+  .badge-stat {
+    display: inline-block;
+    font-size: 20px;
+    font-weight: 700;
+    color: #0284c7;
+    margin: 6px 0;
+  }
+
+  @media (max-width: 1024px) {
+    .card.big { grid-column: span 12; }
+    .card.small { grid-column: span 6; }
+    .card.medium { grid-column: span 6; }
+  }
+
+  @media (max-width: 768px) {
+    .card, .card.big, .card.small, .card.medium { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-overlay" id="gridOverlay">
+    <div class="col"><span>1</span></div>
+    <div class="col"><span>2</span></div>
+    <div class="col"><span>3</span></div>
+    <div class="col"><span>4</span></div>
+    <div class="col"><span>5</span></div>
+    <div class="col"><span>6</span></div>
+    <div class="col"><span>7</span></div>
+    <div class="col"><span>8</span></div>
+    <div class="col"><span>9</span></div>
+    <div class="col"><span>10</span></div>
+    <div class="col"><span>11</span></div>
+    <div class="col"><span>12</span></div>
+</div>
+<button class="grid-toggle" id="gridToggle" onclick="toggleGrid()">Скрыть сетку</button>
+<script>
+function toggleGrid() {
+  var o = document.getElementById('gridOverlay');
+  var b = document.getElementById('gridToggle');
+  o.classList.toggle('hidden');
+  b.textContent = o.classList.contains('hidden') ? 'Показать сетку' : 'Скрыть сетку';
+}
+</script>
+
+<div class="container">
+  <header>
+    <div>
+      <h1>ResiliLib — Цифровая библиотека научных публикаций</h1>
+      <div class="sub">Лабораторная работа №1: Прототип 3 — Мозаичная компоновка (сетка карточек)</div>
+    </div>
+    <div style="font-size:12px; text-align:right;">Гиндуллин И.С. | ИВТ-401Б</div>
+  </header>
+
+  <nav>
+    <ul>
+      <li><a href="index.html">← Главная / Сравнение</a></li>
+      <li><a href="prototype1.html">Прототип 1 (Двухколоночный)</a></li>
+      <li><a href="prototype2.html">Прототип 2 (Одноколоночный)</a></li>
+      <li><a href="prototype3.html" class="active">Прототип 3 (Мозаичный)</a></li>
+    </ul>
+  </nav>
+
+  <section class="mosaic">
+    <!-- Крупная карточка (6 колонок) -->
+    <div class="card big">
+      <span style="font-size:11px; font-weight:700; text-transform:uppercase; color:#166534; letter-spacing:0.05em;">Главная публикация месяца</span>
+      <h3>Отказоустойчивая архитектура распределенных RAG-узлов</h3>
+      <p>Исследование механизмов парирования сбоев GPU инференса на основе паттерна Circuit Breaker и лексического отката FTS.</p>
+      <div style="margin-top:10px; font-size:12px; color:#15803d; font-weight:600;">Авторы: Гиндуллин И.С., Насыров Р.В. • Вестник УУНиТ 2026</div>
+    </div>
+
+    <!-- Малая карточка 1 (3 колонки) -->
+    <div class="card small">
+      <h3>Фонд статей</h3>
+      <div class="badge-stat">1 420+</div>
+      <p>Рецензируемых статей ВАК и RSCI в открытом доступе.</p>
+    </div>
+
+    <!-- Малая карточка 2 (3 колонки) -->
+    <div class="card small">
+      <h3>Скорость ответа</h3>
+      <div class="badge-stat">&lt; 250 мс</div>
+      <p>Медианное время RAG-поиска по эмбеддингам HNSW.</p>
+    </div>
+
+    <!-- Ряд карточек по 4 колонки -->
+    <div class="card medium">
+      <h3>Очередь сбоев DLQ</h3>
+      <p>Изоляция поврежденных файлов и контроль качества оптического распознавания OCR.</p>
+    </div>
+
+    <div class="card medium">
+      <h3>TQM Аналитика</h3>
+      <p>Метрики полноты выдачи MRR@10, nDCG@10 и учет рекламаций на галлюцинации LLM.</p>
+    </div>
+
+    <div class="card medium">
+      <h3>ГОСТ и BibTeX</h3>
+      <p>Мгновенная генерация библиографических ссылок по ГОСТ Р 7.0.100-2018 и APA-7.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>ResiliLib — Уфимский университет науки и технологий (УУНиТ), 2026. Кафедра ТКС.</p>
+    <p>Дисциплина «Проектирование человеко-машинного интерфейса»</p>
+  </footer>
+</div>
+</body>
+</html>

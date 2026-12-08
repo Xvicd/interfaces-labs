@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ЛР1 — Прототип 2: Одноколоночная секционная компоновка</title>
+<style>
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f4f6f8; color: #1e293b; line-height: 1.5; }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+    position: relative;
+  }
+
+  header, footer {
+    grid-column: 1 / -1;
+    background: #1e3a8a;
+    color: #fff;
+    padding: 20px 24px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 { font-size: 20px; font-weight: 700; }
+  header .sub { font-size: 13px; color: #93c5fd; }
+
+  nav { grid-column: 1 / -1; }
+  nav ul {
+    display: flex;
+    gap: 12px;
+    list-style: none;
+    background: #0f172a;
+    padding: 12px 20px;
+    border-radius: 8px;
+    flex-wrap: wrap;
+  }
+  nav a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+  nav a:hover, nav a.active {
+    background: #0284c7;
+    color: #ffffff;
+  }
+
+  /* Слой направляющих 12-колоночной сетки */
+  .grid-overlay {
+    position: fixed;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%; max-width: 1200px;
+    height: 100vh;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+    pointer-events: none;
+    z-index: 999;
+  }
+  .grid-overlay .col {
+    background:
+      repeating-linear-gradient(to bottom,
+        transparent 0, transparent 31px,
+        rgba(56, 189, 248, 0.25) 31px, rgba(56, 189, 248, 0.25) 32px),
+      rgba(239, 68, 68, 0.08);
+    border-left: 1px dashed rgba(239, 68, 68, 0.5);
+    border-right: 1px dashed rgba(239, 68, 68, 0.5);
+  }
+  .grid-overlay .col span {
+    display: block;
+    text-align: center;
+    font-size: 11px;
+    font-family: monospace;
+    font-weight: bold;
+    color: rgba(239, 68, 68, 0.85);
+    padding-top: 4px;
+  }
+  .grid-overlay.hidden { display: none; }
+
+  .grid-toggle {
+    position: fixed;
+    right: 20px; bottom: 20px;
+    z-index: 1000;
+    background: #0f172a;
+    color: #fff;
+    border: 1px solid #38bdf8;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .grid-toggle:hover { background: #0284c7; }
+
+  footer p { font-size: 13px; color: #94a3b8; }
+
+  section { grid-column: 1 / -1; background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  section.hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #0369a1 100%);
+    color: #ffffff;
+    padding: 40px 32px;
+    text-align: center;
+  }
+  section.hero h2 { font-size: 26px; margin-bottom: 12px; }
+  section.hero p { color: #e0f2fe; font-size: 15px; max-width: 720px; margin: 0 auto 20px; }
+
+  .search-box {
+    display: flex;
+    max-width: 680px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .search-box input {
+    flex: 1;
+    border: none;
+    padding: 14px 18px;
+    font-size: 15px;
+    outline: none;
+    color: #0f172a;
+  }
+  .search-box button {
+    background: #0284c7;
+    color: #fff;
+    border: none;
+    padding: 0 24px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 16px;
+  }
+  .gallery .card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 20px;
+    border-radius: 8px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .gallery .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  .gallery .card h3 { font-size: 16px; color: #1e3a8a; margin-bottom: 8px; }
+  .gallery .card p { font-size: 13px; color: #64748b; }
+
+  section.cta {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    text-align: center;
+    padding: 32px;
+  }
+  section.cta h2 { color: #166534; font-size: 20px; margin-bottom: 8px; }
+  section.cta p { color: #15803d; font-size: 14px; margin-bottom: 16px; }
+  .btn-cta {
+    background: #16a34a;
+    color: #fff;
+    padding: 12px 28px;
+    border-radius: 6px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  @media (max-width: 1024px) {
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 768px) {
+    .gallery { grid-template-columns: 1fr; }
+    .search-box { flex-direction: column; }
+    .search-box button { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-overlay" id="gridOverlay">
+    <div class="col"><span>1</span></div>
+    <div class="col"><span>2</span></div>
+    <div class="col"><span>3</span></div>
+    <div class="col"><span>4</span></div>
+    <div class="col"><span>5</span></div>
+    <div class="col"><span>6</span></div>
+    <div class="col"><span>7</span></div>
+    <div class="col"><span>8</span></div>
+    <div class="col"><span>9</span></div>
+    <div class="col"><span>10</span></div>
+    <div class="col"><span>11</span></div>
+    <div class="col"><span>12</span></div>
+</div>
+<button class="grid-toggle" id="gridToggle" onclick="toggleGrid()">Скрыть сетку</button>
+<script>
+function toggleGrid() {
+  var o = document.getElementById('gridOverlay');
+  var b = document.getElementById('gridToggle');
+  o.classList.toggle('hidden');
+  b.textContent = o.classList.contains('hidden') ? 'Показать сетку' : 'Скрыть сетку';
+}
+</script>
+
+<div class="container">
+  <header>
+    <div>
+      <h1>ResiliLib — Цифровая библиотека научных публикаций</h1>
+      <div class="sub">Лабораторная работа №1: Прототип 2 — Одноколоночная секционная компоновка</div>
+    </div>
+    <div style="font-size:12px; text-align:right;">Гиндуллин И.С. | ИВТ-401Б</div>
+  </header>
+
+  <nav>
+    <ul>
+      <li><a href="index.html">← Главная / Сравнение</a></li>
+      <li><a href="prototype1.html">Прототип 1 (Двухколоночный)</a></li>
+      <li><a href="prototype2.html" class="active">Прототип 2 (Одноколоночный)</a></li>
+      <li><a href="prototype3.html">Прототип 3 (Мозаичный)</a></li>
+    </ul>
+  </nav>
+
+  <!-- Секция 1: Hero-блок (12 колонок) -->
+  <section class="hero">
+    <h2>Интеллектуальный научный поиск на основе RAG-архитектуры</h2>
+    <p>Задайте исследовательский вопрос на естественном языке. Система автоматически сформирует синтетический ответ и предоставит прямые доказательные сноски к страницам первоисточников.</p>
+    <div class="search-box">
+      <input type="text" placeholder="Например: Как обеспечить отказоустойчивость инференса GPU в RAG?...">
+      <button>Спросить ИИ</button>
+    </div>
+  </section>
+
+  <!-- Секция 2: Галерея направлений (4 + 4 + 4 колонки) -->
+  <section>
+    <h2>Основные направления научного фонда (4 + 4 + 4 колонки)</h2>
+    <p style="font-size:13px; color:#64748b;">Выберите тематическую категорию для перехода к фасетному каталогу публикаций.</p>
+    <div class="gallery">
+      <div class="card">
+        <h3>Телекоммуникации и сети</h3>
+        <p>142 статьи • Протоколы синхронизации, надежность распределенных узлов, SLA.</p>
+      </div>
+      <div class="card">
+        <h3>Искусственный интеллект</h3>
+        <p>98 статей • Векторный поиск HNSW, локальные LLM, валидация галлюцинаций.</p>
+      </div>
+      <div class="card">
+        <h3>Кибербезопасность</h3>
+        <p>64 статьи • Защита метаданных, проверка ЭЦП документов, аудит прав RBAC.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Секция 3: Призыв к действию (CTA, 12 колонок) -->
+  <section class="cta">
+    <h2>Опубликуйте свою научную статью в фонде библиотеки</h2>
+    <p>Автоматическая векторизация текста, распознавание формул MathML и проверка цитирования за 15 минут.</p>
+    <a href="#" class="btn-cta">Подать заявку на публикацию</a>
+  </section>
+
+  <footer>
+    <p>ResiliLib — Уфимский университет науки и технологий (УУНиТ), 2026. Кафедра ТКС.</p>
+    <p>Дисциплина «Проектирование человеко-машинного интерфейса»</p>
+  </footer>
+</div>
+</body>
+</html>

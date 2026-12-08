@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" width="1500" height="1000" style="background:#0F172A; font-family:'Segoe UI', Roboto, Helvetica, sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <text x="750" y="45" text-anchor="middle" fill="#F8FAFC" font-size="26" font-weight="700">АРХИТЕКТУРА ДАННЫХ DATABASE-PER-SERVICE: СХЕМЫ БАЗ ДАННЫХ МИКРОСЕРВИСОВ</text>
+  <text x="750" y="75" text-anchor="middle" fill="#94A3B8" font-size="15">Изолированное владение данными • Отсутствие прямых Foreign Keys между микросервисами • Взаимодействие через UUID и Kafka</text>
+
+  <!-- IAM DB CARD -->
+  <g transform="translate(50, 110)" filter="url(#shadow)">
+    <rect width="420" height="380" rx="12" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+    <rect width="420" height="38" rx="12" fill="#0369A1"/>
+    <text x="210" y="25" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">БД: resilib_iam_db (PostgreSQL)</text>
+    
+    <rect x="15" y="50" width="390" height="135" rx="6" fill="#0F172A" stroke="#475569"/>
+    <rect x="15" y="50" width="390" height="24" rx="6" fill="#1E293B"/>
+    <text x="25" y="67" fill="#38BDF8" font-size="12" font-weight="700">Таблица: users</text>
+    <text x="25" y="90" fill="#E2E8F0" font-size="11">PK  id: UUID (NOT NULL)</text>
+    <text x="25" y="106" fill="#E2E8F0" font-size="11">     email: VARCHAR(255) [UNIQUE, INDEX]</text>
+    <text x="25" y="122" fill="#E2E8F0" font-size="11">     password_hash: VARCHAR(255)</text>
+    <text x="25" y="138" fill="#E2E8F0" font-size="11">     first_name, last_name, academic_degree</text>
+    <text x="25" y="154" fill="#E2E8F0" font-size="11">     is_active, is_verified, created_at</text>
+
+    <rect x="15" y="195" width="390" height="85" rx="6" fill="#0F172A" stroke="#475569"/>
+    <rect x="15" y="195" width="390" height="24" rx="6" fill="#1E293B"/>
+    <text x="25" y="212" fill="#38BDF8" font-size="12" font-weight="700">Таблицы: roles &amp; user_roles</text>
+    <text x="25" y="235" fill="#E2E8F0" font-size="11">roles: id (PK), name (UNIQUE: READER/AUTHOR/ADMIN)</text>
+    <text x="25" y="252" fill="#E2E8F0" font-size="11">user_roles: user_id (FK), role_id (FK) [PK: user_id+role_id]</text>
+
+    <rect x="15" y="290" width="390" height="75" rx="6" fill="#0F172A" stroke="#475569"/>
+    <rect x="15" y="290" width="390" height="24" rx="6" fill="#1E293B"/>
+    <text x="25" y="307" fill="#38BDF8" font-size="12" font-weight="700">Таблица: refresh_tokens &amp; audit_log</text>
+    <text x="25" y="330" fill="#E2E8F0" font-size="11">token_hash, user_id (FK), ip_address, expires_at</text>
+    <text x="25" y="347" fill="#E2E8F0" font-size="11">audit_log: event_type, status, payload JSONB</text>
+  </g>
+
+  <!-- CATALOG DB CARD -->
+  <g transform="translate(540, 110)" filter="url(#shadow)">
+    <rect width="420" height="380" rx="12" fill="#1E293B" stroke="#10B981" stroke-width="2"/>
+    <rect width="420" height="38" rx="12" fill="#047857"/>
+    <text x="210" y="25" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">БД: resilib_catalog_db (PostgreSQL + Redis)</text>
+    
+    <rect x="15" y="50" width="390" height="150" rx="6" fill="#0F172A" stroke="#475569"/>
+    <rect x="15" y="50" width="390" height="24" rx="6" fill="#1E293B"/>
+    <text x="25" y="67" fill="#10B981" font-size="12" font-weight="700">Таблица: publications</text>
+    <text x="25" y="90" fill="#E2E8F0" font-size="11">PK  id: UUID (NOT NULL)</text>
+    <text x="25" y="106" fill="#E2E8F0" font-size="11">     title: VARCHAR(500) [GIN Full-Text Index]</text>
+    <text x="25" y="122" fill="#E2E8F0" font-size="11">     abstract: TEXT, doi: VARCHAR(100) UNIQUE</text>
+    <text x="25" y="138" fill="#E2E8F0" font-size="11">     publication_year, venue_type, status</text>
+    <text x="25" y="154" fill="#E2E8F0" font-size="11">     category_id (FK), created_by_user_id (UUID ref)</text>
+    <text x="25" y="170" fill="#E2E8F0" font-size="11">     views_count, downloads_count, citations_count</text>
+
+    <rect x="15" y="210" width="390" height="85" rx="6" fill="#0F172A" stroke="#475569"/>
+    <rect x="15" y="210" width="390" height="24" rx="6" fill="#1E293B"/>
+    <text x="25" y="227" fill="#10B981" font-size="12" font-weight="700">Таблицы: authors &amp; publication_authors</text>
+    <text x="25" y="250" fill="#E2E8F0" font-size="11">authors: id (PK), full_name, orcid (UNIQUE), h_index</text>
+    <text x="25" y="267" fill="#E2E8F0" font-size="11">pub_authors: pub_id (FK), author_id (FK), author_order</text>
+
+    <rect x="15" y="305" width="390" height="60" rx="6" fill="#0F172A" stroke="#475569"/>
+    <rect x="15" y="305" width="390" height="24" rx="6" fill="#1E293B"/>
+    <text x="25" y="322" fill="#10B981" font-size="12" font-weight="700">Таблицы: user_collections &amp; collection_items</text>
+    <text x="25" y="345" fill="#E2E8F0" font-size="11">user_id (UUID ref), collection_id (FK), pub_id (FK)</text>
+  </g>
+
+  <!-- INGESTION DB CARD -->
+  <g transform="translate(1030, 110)" filter="url(#shadow)">
+    <rect width="420" height="380" rx="12" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>
+    <rect width="420" height="38" rx="12" fill="#B45309"/>
+    <text x="210" y="25" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">БД: resilib_ingestion_db (PostgreSQL + S3)</text>
+    
+    <rect x="15" y="50" width="390" height="110" rx="6" fill="#0F172A" stroke="#475569"/>
+    <rect x="15" y="50" width="390" height="24" rx="6" fill="#1E293B"/>
+    <text x="25" y="67" fill="#F59E0B" font-size="12" font-weight="700">Таблица: document_files</text>
+    <text x="25" y="90" fill="#E2E8F0" font-size="11">PK  id: UUID, publication_id (UUID ref)</text>
+    <text x="25" y="106" fill="#E2E8F0" font-size="11">     s3_bucket, s3_key [MinIO Object Pointer]</text>
+    <text x="25" y="122" fill="#E2E8F0" font-size="11">     file_size_bytes, sha256_checksum, antivirus_status</text>
+
+    <rect x="15" y="170" width="390" height="95" rx="6" fill="#0F172A" stroke="#475569"/>
+    <rect x="15" y="170" width="390" height="24" rx="6" fill="#1E293B"/>
+    <text x="25" y="187" fill="#F59E0B" font-size="12" font-weight="700">Таблица: ingestion_jobs</text>
+    <text x="25" y="210" fill="#E2E8F0" font-size="11">file_id (FK), stage (OCR/PARSING/EMBEDDING)</text>
+    <text x="25" y="226" fill="#E2E8F0" font-size="11">status (PENDING/SUCCESS/FAILED), retry_count</text>
+    <text x="25" y="242" fill="#E2E8F0" font-size="11">total_pages, processed_pages, worker_node_id</text>
+
+    <rect x="15" y="275" width="390" height="90" rx="6" fill="#0F172A" stroke="#475569"/>
+    <rect x="15" y="275" width="390" height="24" rx="6" fill="#1E293B"/>
+    <text x="25" y="292" fill="#F59E0B" font-size="12" font-weight="700">Таблицы: extracted_text_blocks &amp; processing_dlq</text>
+    <text x="25" y="315" fill="#E2E8F0" font-size="11">page_number, block_type, content TEXT, confidence</text>
+    <text x="25" y="331" fill="#E2E8F0" font-size="11">DLQ: job_id, failure_reason, payload JSONB</text>
+  </g>
+
+  <!-- RAG DB CARD -->
+  <g transform="translate(180, 530)" filter="url(#shadow)">
+    <rect width="520" height="420" rx="12" fill="#1E293B" stroke="#8B5CF6" stroke-width="2"/>
+    <rect width="520" height="38" rx="12" fill="#6D28D9"/>
+    <text x="260" y="25" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">БД: resilib_rag_db (PostgreSQL + pgvector / Qdrant)</text>
+    
+    <rect x="20" y="50" width="480" height="150" rx="6" fill="#0F172A" stroke="#475569"/>
+    <rect x="20" y="50" width="480" height="24" rx="6" fill="#1E293B"/>
+    <text x="30" y="67" fill="#A78BFA" font-size="12" font-weight="700">Таблица: document_chunks (Ключевая таблица векторов)</text>
+    <text x="30" y="90" fill="#E2E8F0" font-size="11">PK  id: UUID</text>
+    <text x="30" y="106" fill="#E2E8F0" font-size="11">     publication_id: UUID (weak ref), file_id: UUID</text>
+    <text x="30" y="122" fill="#E2E8F0" font-size="11">     chunk_index: INT, page_number: INT, section_name: VARCHAR</text>
+    <text x="30" y="138" fill="#E2E8F0" font-size="11">     content: TEXT, token_count: INT</text>
+    <text x="30" y="154" fill="#FBBF24" font-size="11" font-weight="700">     embedding: VECTOR(1536) [HNSW Index, Cosine Distance]</text>
+
+    <rect x="20" y="210" width="480" height="120" rx="6" fill="#0F172A" stroke="#475569"/>
+    <rect x="20" y="210" width="480" height="24" rx="6" fill="#1E293B"/>
+    <text x="30" y="227" fill="#A78BFA" font-size="12" font-weight="700">Таблицы: rag_sessions &amp; rag_messages</text>
+    <text x="30" y="250" fill="#E2E8F0" font-size="11">rag_sessions: id (PK), user_id (UUID ref), title, model_name</text>
+    <text x="30" y="267" fill="#E2E8F0" font-size="11">rag_messages: id (PK), session_id (FK), role (USER/ASSISTANT)</text>
+    <text x="30" y="284" fill="#E2E8F0" font-size="11">content: TEXT, citations_json: JSONB (список DOI и страниц)</text>
+
+    <rect x="20" y="340" width="480" height="60" rx="6" fill="#0F172A" stroke="#475569"/>
+    <rect x="20" y="340" width="480" height="24" rx="6" fill="#1E293B"/>
+    <text x="30" y="357" fill="#A78BFA" font-size="12" font-weight="700">Таблица: semantic_query_cache</text>
+    <text x="30" y="378" fill="#E2E8F0" font-size="11">query_hash (PK), query_embedding VECTOR(1536), cached_json</text>
+  </g>
+
+  <!-- REVIEW DB CARD -->
+  <g transform="translate(800, 530)" filter="url(#shadow)">
+    <rect width="520" height="420" rx="12" fill="#1E293B" stroke="#EC4899" stroke-width="2"/>
+    <rect width="520" height="38" rx="12" fill="#BE185D"/>
+    <text x="260" y="25" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">БД: resilib_review_db (PostgreSQL Dedicated)</text>
+    
+    <rect x="20" y="50" width="480" height="110" rx="6" fill="#0F172A" stroke="#475569"/>
+    <rect x="20" y="50" width="480" height="24" rx="6" fill="#1E293B"/>
+    <text x="30" y="67" fill="#F472B6" font-size="12" font-weight="700">Таблица: review_requests</text>
+    <text x="30" y="90" fill="#E2E8F0" font-size="11">PK  id: UUID, publication_id: UUID (weak ref)</text>
+    <text x="30" y="106" fill="#E2E8F0" font-size="11">     author_id (UUID ref), editor_id (UUID ref)</text>
+    <text x="30" y="122" fill="#E2E8F0" font-size="11">     stage (SUBMITTED/IN_REVIEW/APPROVED/REJECTED)</text>
+    <text x="30" y="138" fill="#E2E8F0" font-size="11">     blind_type (DOUBLE_BLIND), deadline_date</text>
+
+    <rect x="20" y="170" width="480" height="135" rx="6" fill="#0F172A" stroke="#475569"/>
+    <rect x="20" y="170" width="480" height="24" rx="6" fill="#1E293B"/>
+    <text x="30" y="187" fill="#F472B6" font-size="12" font-weight="700">Таблицы: review_assignments &amp; review_reports</text>
+    <text x="30" y="210" fill="#E2E8F0" font-size="11">assignments: id (PK), request_id (FK), reviewer_user_id</text>
+    <text x="30" y="227" fill="#E2E8F0" font-size="11">reports: assignment_id (FK UNIQUE), scores (1..5):</text>
+    <text x="30" y="244" fill="#E2E8F0" font-size="11">novelty, methodology, clarity, relevance</text>
+    <text x="30" y="261" fill="#E2E8F0" font-size="11">verdict (ACCEPT/REVISIONS/REJECT), comments_for_author</text>
+
+    <rect x="20" y="315" width="480" height="85" rx="6" fill="#0F172A" stroke="#475569"/>
+    <rect x="20" y="315" width="480" height="24" rx="6" fill="#1E293B"/>
+    <text x="30" y="332" fill="#F472B6" font-size="12" font-weight="700">Таблица: tqm_quality_checks (Total Quality Management)</text>
+    <text x="30" y="354" fill="#E2E8F0" font-size="11">publication_id, ocr_confidence_avg, structure_score</text>
+    <text x="30" y="371" fill="#E2E8F0" font-size="11">plagiarism_similarity_percent, metadata_compliance_status</text>
+  </g>
+</svg>

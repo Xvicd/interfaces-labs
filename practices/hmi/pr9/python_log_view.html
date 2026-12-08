@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>thecode.log — просмотр файла</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0f172a;color:#e5e7eb;font:14px/1.5 'Segoe UI',Arial,sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px}
+  h1{font-size:22px;margin:0 0 6px;color:#f8fafc}
+  .sub{color:#94a3b8;margin-bottom:18px}
+  .editor{background:#0b1220;border:1px solid #1e293b;border-radius:10px;overflow:hidden;box-shadow:0 16px 42px rgba(0,0,0,.4)}
+  .head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#111827;border-bottom:1px solid #1e293b;color:#94a3b8;font-size:12px}
+  .head b{color:#93c5fd}
+  .body{padding:12px 0;font-family:Consolas,'Courier New',monospace;font-size:12.2px;line-height:1.55;overflow:auto;max-height:560px}
+  .row{display:flex;white-space:pre}
+  .ln{width:52px;flex:0 0 52px;text-align:right;padding-right:14px;color:#475569;user-select:none;border-right:1px solid #172033;margin-right:14px}
+  .txt{padding-right:18px}
+  .debug .txt{color:#93c5fd}
+  .info .txt{color:#86efac}
+  .warn .txt{color:#fbbf24}
+  .err .txt{color:#f87171}
+  .foot{padding:8px 14px;background:#111827;border-top:1px solid #1e293b;color:#64748b;font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Файл thecode.log после выполнения Python-скрипта</h1>
+  <div class="sub">Модуль logging: вывод одновременно в консоль и в файл, уровни DEBUG / INFO / WARNING / ERROR.</div>
+  <div class="editor">
+    <div class="head"><b>thecode.log</b><span>UTF-8 · 17 строк</span></div>
+    <div class="body">
+      <div class="row debug"><span class="ln">01</span><span class="txt">2026-11-13 00:18:53 DEBUG    resilib: Запуск демонстрационного модуля ResiliLib</span></div><div class="row info"><span class="ln">02</span><span class="txt">2026-11-13 00:18:53 INFO     resilib: Открыт экран каталога публикаций</span></div><div class="row info"><span class="ln">03</span><span class="txt">2026-11-13 00:18:53 INFO     resilib: Выполнен гибридный поиск: HNSW + FTS / RRF</span></div><div class="row debug"><span class="ln">04</span><span class="txt">2026-11-13 00:18:53 DEBUG    resilib: Найдено публикаций: 24, сортировка по RRF</span></div><div class="row warn"><span class="ln">05</span><span class="txt">2026-11-13 00:18:53 WARNING  resilib: Similarity Threshold снижен до 0.62</span></div><div class="row info"><span class="ln">06</span><span class="txt">2026-11-13 00:18:53 INFO     resilib: Пользователь открыл карточку публикации #1</span></div><div class="row debug"><span class="ln">07</span><span class="txt">2026-11-13 00:18:53 DEBUG    resilib: Запрошен PDF: article_1.pdf, страница 14</span></div><div class="row err"><span class="ln">08</span><span class="txt">2026-11-13 00:18:53 ERROR    resilib: Ошибка при расчёте метрики релевантности</span></div><div class="row err"><span class="ln">09</span><span class="txt">Traceback (most recent call last):</span></div><div class="row "><span class="ln">10</span><span class="txt">  File &quot;...\python_logging_demo.py&quot;, line 33, in &lt;module&gt;</span></div><div class="row "><span class="ln">11</span><span class="txt">    result = 1 / 0</span></div><div class="row "><span class="ln">12</span><span class="txt">             ~~^~~</span></div><div class="row err"><span class="ln">13</span><span class="txt">ZeroDivisionError: division by zero</span></div><div class="row err"><span class="ln">14</span><span class="txt">2026-11-13 00:18:53 ERROR    resilib: Ошибка загрузки PDF: timeout 2500 ms</span></div><div class="row warn"><span class="ln">15</span><span class="txt">2026-11-13 00:18:53 WARNING  resilib: Circuit Breaker переключил поиск в FTS-fallback</span></div><div class="row info"><span class="ln">16</span><span class="txt">2026-11-13 00:18:53 INFO     resilib: Ответ RAG-контура сформирован за 2.4 с</span></div><div class="row debug"><span class="ln">17</span><span class="txt">2026-11-13 00:18:53 DEBUG    resilib: Обновлён кэш семантических запросов</span></div>
+    </div>
+    <div class="foot">Путь: workspace/methodichki/assets/ПЧМИ/pz9/thecode.log</div>
+  </div>
+</div>
+</body>
+</html>

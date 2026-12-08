@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ResiliLib — прототип для статистической оценки интерфейса</title>
+<style>
+  :root{
+    --navy:#0f172a;
+    --navy-2:#1e293b;
+    --blue:#2563eb;
+    --blue-dark:#1d4ed8;
+    --sky:#0284c7;
+    --bg:#f1f5f9;
+    --card:#ffffff;
+    --line:#e2e8f0;
+    --line-2:#cbd5e1;
+    --muted:#64748b;
+    --muted-2:#94a3b8;
+    --green:#059669;
+    --green-bg:#ecfdf5;
+    --amber:#b45309;
+    --amber-bg:#fffbeb;
+    --red:#dc2626;
+    --red-bg:#fef2f2;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.06);
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--navy);
+    font-family:"Segoe UI", system-ui, -apple-system, "Inter", Arial, sans-serif;
+    font-size:14px; line-height:1.45; overflow:hidden;
+  }
+  button, input, textarea, select{font:inherit; color:inherit}
+  button{cursor:pointer}
+  .hidden{display:none !important}
+  .muted{color:var(--muted)}
+  .small{font-size:12px}
+  .topbar{
+    height:64px; background:linear-gradient(90deg,#0b1220 0%,#111c31 55%,#16233b 100%);
+    color:#e2e8f0; display:flex; align-items:center; gap:22px; padding:0 22px;
+    border-bottom:1px solid #24324b; position:relative; z-index:20;
+  }
+  .brand{display:flex; align-items:center; gap:12px; min-width:248px}
+  .logo{
+    width:38px;height:38px;border-radius:11px; display:grid; place-items:center;
+    background:linear-gradient(145deg,#3b82f6,#1d4ed8); color:#fff; font-weight:800; font-size:16px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 6px 14px rgba(37,99,235,.35);
+    letter-spacing:.5px;
+  }
+  .brand-title{font-size:16px;font-weight:700;letter-spacing:.2px;line-height:1.15}
+  .brand-sub{font-size:11px;color:#94a3b8;margin-top:2px}
+  .main-nav{display:flex;align-items:center;gap:8px;flex:1}
+  .nav-btn{
+    border:1px solid transparent; background:transparent; color:#cbd5e1;
+    padding:8px 14px; border-radius:9px; font-weight:600; font-size:13px;
+  }
+  .nav-btn:hover{background:#1e2c47;color:#fff}
+  .nav-btn.active{background:#24365a;color:#fff;border-color:#38507c}
+  .nav-btn.accent{background:#1d4ed8;color:#fff;margin-left:6px}
+  .nav-btn.accent:hover{background:#2563eb}
+  .user{display:flex;align-items:center;gap:10px;font-size:12px;color:#cbd5e1;white-space:nowrap}
+  .avatar{
+    width:32px;height:32px;border-radius:50%; display:grid;place-items:center;
+    background:#334155;color:#fff;font-weight:700;font-size:12px;border:1px solid #475569;
+  }
+  .user b{display:block;color:#fff;font-size:12px;line-height:1.2}
+  .user span{color:#94a3b8;font-size:10.5px}
+
+  main{height:calc(100vh - 64px);position:relative}
+  .screen{display:none;height:100%}
+  .screen.active{display:grid}
+
+  /* ---------- E1: catalog ---------- */
+  #screen-catalog{grid-template-columns:236px minmax(0,1fr) 344px}
+  .facets{
+    background:var(--card); border-right:1px solid var(--line);
+    padding:20px 18px 30px; overflow-y:auto;
+  }
+  .facets-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .facets-head b{font-size:14px}
+  .link-btn{border:0;background:none;color:var(--blue);font-size:12px;font-weight:600;padding:0}
+  .facet{margin-bottom:24px}
+  .facet-title{
+    font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+    font-weight:700;margin-bottom:10px;
+  }
+  .range-row{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px}
+  input[type=range]{width:100%;accent-color:var(--blue);height:4px}
+  .check{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#334155;margin:8px 0;line-height:1.35}
+  .check input{margin:2px 0 0;accent-color:var(--blue);width:14px;height:14px}
+  .tag-count{margin-left:auto;color:var(--muted-2);font-size:11px}
+
+  .results{padding:20px 22px 40px;overflow-y:auto;min-width:0}
+  .search-row{display:flex;gap:10px;margin-bottom:12px}
+  .search-box{position:relative;flex:1}
+  .search-box svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--muted-2)}
+  #search-input{
+    width:100%;height:48px;border:1px solid var(--line-2);border-radius:11px;
+    padding:0 16px 0 44px;background:#fff;font-size:14px;outline:none;
+    box-shadow:0 1px 2px rgba(15,23,42,.03);
+  }
+  #search-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.13)}
+  .btn{
+    border:1px solid var(--line-2); background:#fff; border-radius:9px; padding:9px 14px;
+    font-weight:600; font-size:13px; color:#334155; display:inline-flex; align-items:center;
+    justify-content:center; gap:7px; transition:background .12s,border-color .12s;
+  }
+  .btn:hover{background:#f8fafc;border-color:#94a3b8}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.primary:hover{background:var(--blue-dark);border-color:var(--blue-dark)}
+  .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+  .btn.wide{width:100%}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .search-row .btn{height:48px;padding:0 20px}
+  .results-meta{font-size:12.5px;color:var(--muted);margin:6px 0 14px;display:flex;justify-content:space-between;align-items:center}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 9px;
+    font-size:10.5px;font-weight:700;letter-spacing:.02em;
+  }
+  .chip.green{background:var(--green-bg);color:var(--green)}
+  .chip.amber{background:var(--amber-bg);color:var(--amber)}
+  .chip.blue{background:#eff6ff;color:var(--blue)}
+
+  .article-card{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    padding:15px 17px;margin-bottom:12px;cursor:pointer;transition:border-color .12s, box-shadow .12s;
+    position:relative;
+  }
+  .article-card:hover{border-color:#93c5fd;box-shadow:var(--shadow)}
+  .article-card.selected{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+  .article-top{display:flex;gap:12px;align-items:flex-start}
+  .article-title{font-size:14.5px;font-weight:700;line-height:1.35;color:#0f172a;flex:1}
+  .rrf{flex:0 0 auto;text-align:right}
+  .rrf b{display:block;font-size:15px;color:var(--green)}
+  .rrf span{font-size:9.5px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.08em}
+  .article-meta{font-size:11.5px;color:var(--muted);margin:6px 0 8px}
+  .article-meta b{color:#334155;font-weight:600}
+  .abstract{
+    font-size:12.5px;color:#475569;line-height:1.5;border-left:3px solid #dbeafe;
+    padding-left:10px;
+  }
+  .abstract mark{background:#fef3c7;color:#78350f;padding:0 2px;border-radius:3px}
+
+  .detail{background:#fff;border-left:1px solid var(--line);padding:20px 20px 40px;overflow-y:auto}
+  .detail-label{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:700;margin-bottom:8px}
+  .detail h2{font-size:16.5px;line-height:1.35;margin:0 0 8px}
+  .detail-authors{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px}
+  .detail-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .detail-block{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+  .detail-block h3{font-size:12px;margin:0 0 7px;color:#334155}
+  .detail-block p{font-size:12.5px;color:#475569;margin:0;line-height:1.55}
+  .detail-actions{display:grid;gap:8px;margin-top:18px}
+  .detail-actions .btn{justify-content:flex-start;padding:10px 12px}
+  .meta-grid{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:11.5px;color:#475569}
+  .meta-grid span:nth-child(odd){color:var(--muted-2)}
+
+  /* ---------- E2: Q&A ---------- */
+  #screen-qa{grid-template-columns:minmax(0,1fr) 330px;background:var(--bg)}
+  .qa-main{padding:22px 26px 40px;overflow-y:auto;min-width:0}
+  .qa-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:0 1px 2px rgba(15,23,42,.03)}
+  .qa-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .qa-head .icon{
+    width:34px;height:34px;border-radius:9px;background:#eff6ff;color:var(--blue);
+    display:grid;place-items:center;font-weight:800;
+  }
+  .qa-head h2{font-size:16px;margin:0}
+  .qa-head p{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
+  .qa-input-row{display:flex;gap:10px}
+  #qa-input{
+    flex:1;height:46px;border:1px solid var(--line-2);border-radius:10px;padding:0 14px;outline:none;background:#fff;
+  }
+  #qa-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  .qa-hint{font-size:11px;color:var(--muted-2);margin-top:8px}
+  .qa-waiting{display:flex;align-items:center;gap:10px;margin-top:16px;color:var(--sky);font-size:12.5px}
+  .dots{display:inline-flex;gap:3px}
+  .dots i{width:5px;height:5px;border-radius:50%;background:var(--sky);animation:pulse 1.1s infinite}
+  .dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}
+  @keyframes pulse{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+  .qa-answer{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+  .answer-label{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:700;margin-bottom:8px}
+  .answer-text{font-size:13.5px;line-height:1.62;color:#1e293b}
+  .answer-text p{margin:0 0 10px}
+  .answer-text b{color:#0f172a}
+  .citation{
+    border:0;background:#eff6ff;color:var(--blue);border-radius:5px;padding:1px 6px;
+    font-size:12px;font-weight:600;white-space:nowrap;
+  }
+  .citation:hover{background:#dbeafe;text-decoration:underline}
+  .answer-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+  .answer-foot .meta{font-size:11px;color:var(--muted)}
+  .vote-row{display:flex;gap:6px}
+  .vote-row .btn{padding:6px 10px;font-size:11.5px}
+  .qa-sources{background:#fff;border-left:1px solid var(--line);padding:20px 18px;overflow-y:auto}
+  .source-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .source-head b{font-size:13px}
+  .source-card{border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin-bottom:9px;font-size:11.5px;color:#475569;line-height:1.45}
+  .source-card b{display:block;color:#1e293b;font-size:12px;margin-bottom:2px}
+  .source-card .score{color:var(--green);font-weight:700}
+
+  /* ---------- overlays ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(15,23,42,.58);backdrop-filter:blur(2px);
+    display:flex;align-items:center;justify-content:center;padding:24px;z-index:80;
+  }
+  .dialog{
+    width:min(760px,96vw);max-height:92vh;background:#fff;border-radius:16px;
+    box-shadow:0 30px 80px rgba(2,6,23,.4);overflow:hidden;display:flex;flex-direction:column;
+  }
+  .dialog-head{display:flex;align-items:flex-start;justify-content:space-between;padding:18px 22px 14px;border-bottom:1px solid var(--line)}
+  .dialog-head h2{font-size:17px;margin:0}
+  .dialog-head p{margin:3px 0 0;font-size:11.5px;color:var(--muted)}
+  .close-x{border:0;background:#f1f5f9;color:#475569;width:30px;height:30px;border-radius:8px;font-size:18px;line-height:1}
+  .close-x:hover{background:#e2e8f0}
+  .dialog-body{padding:20px 22px;overflow-y:auto}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field.full{grid-column:1 / -1}
+  .field label{font-size:11.5px;font-weight:600;color:#334155}
+  .field label span{color:var(--red)}
+  .field input,.field textarea{
+    width:100%;border:1px solid var(--line-2);border-radius:9px;padding:9px 11px;outline:none;background:#fff;
+    font-size:12.5px;
+  }
+  .field textarea{min-height:76px;resize:vertical}
+  .field input:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+  .field input.invalid,.field textarea.invalid{border-color:var(--red);background:var(--red-bg)}
+  .attach{
+    border:1.5px dashed var(--line-2);border-radius:10px;padding:12px;display:flex;
+    align-items:center;gap:12px;background:#f8fafc;
+  }
+  .attach-icon{width:34px;height:34px;border-radius:8px;background:#e0f2fe;color:var(--sky);display:grid;place-items:center;font-size:16px}
+  .attach-text{flex:1;font-size:11.5px;color:var(--muted)}
+  .attach-text b{display:block;color:#334155;font-size:12px}
+  .file-chip{display:flex;align-items:center;gap:8px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:8px;padding:7px 10px;font-size:11.5px;margin-top:8px}
+  .file-chip button{border:0;background:none;color:#047857;font-weight:700;margin-left:auto}
+  .dialog-foot{display:flex;justify-content:flex-end;gap:9px;padding:14px 22px;border-top:1px solid var(--line);background:#f8fafc}
+  .success{text-align:center;padding:26px 18px 20px}
+  .success .check{width:58px;height:58px;border-radius:50%;background:var(--green-bg);color:var(--green);display:grid;place-items:center;font-size:28px;margin:0 auto 12px}
+  .success h3{font-size:18px;margin:0 0 6px}
+  .success p{font-size:12.5px;color:var(--muted);margin:0 auto;max-width:440px}
+  .success .num{display:inline-block;margin-top:10px;background:#f1f5f9;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700;color:#334155}
+
+  /* PDF viewer */
+  .pdf-dialog{width:min(920px,96vw);height:min(760px,94vh);background:#0f172a;border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+  .pdf-toolbar{height:48px;background:#111c31;color:#cbd5e1;display:flex;align-items:center;gap:12px;padding:0 14px;font-size:12px;border-bottom:1px solid #24324b}
+  .pdf-toolbar b{color:#fff;font-weight:600}
+  .pdf-toolbar .spacer{flex:1}
+  .pdf-toolbar button{border:1px solid #334155;background:#1e293b;color:#cbd5e1;border-radius:6px;padding:4px 8px;font-size:11px}
+  .pdf-stage{flex:1;overflow-y:auto;padding:22px;display:flex;justify-content:center}
+  .pdf-page{background:#fff;width:640px;min-height:820px;padding:44px 48px;color:#1e293b;font-family:Georgia,"Times New Roman",serif;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:12.5px;line-height:1.55}
+  .pdf-page .journal{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#64748b;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:18px}
+  .pdf-page h1{font-size:18px;line-height:1.3;margin:0 0 8px}
+  .pdf-page .authors{font-size:11px;color:#64748b;margin-bottom:18px}
+  .pdf-page h2{font-size:13px;margin:18px 0 6px}
+  .pdf-page p{margin:0 0 9px;text-align:justify}
+  .pdf-page .highlight{background:#fef9c3;border:1px solid #fde68a;border-radius:6px;padding:9px 10px;margin:10px 0;font-size:11.5px}
+  .pdf-page .highlight b{display:block;font-family:"Segoe UI",sans-serif;font-size:10px;color:#92400e;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+
+  /* ---------- test panel ---------- */
+  .test-panel{position:fixed;right:18px;bottom:18px;z-index:95;font-family:"Segoe UI",sans-serif;transition:bottom .18s ease}
+  .test-panel.log-open{bottom:246px}
+  .tp-pill{
+    border:0;background:var(--navy);color:#fff;border-radius:999px;padding:10px 15px;font-size:12px;font-weight:600;
+    box-shadow:0 8px 22px rgba(15,23,42,.25);display:flex;align-items:center;gap:7px;
+  }
+  .tp-pill:hover{background:#1e293b}
+  .tp-body{
+    display:none;width:324px;background:#fff;border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 18px 50px rgba(15,23,42,.28);overflow:hidden;
+  }
+  .test-panel.expanded .tp-pill{display:none}
+  .test-panel.expanded .tp-body{display:block}
+  .tp-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:linear-gradient(90deg,#0f172a,#1e293b);color:#fff;font-size:12px;font-weight:700;letter-spacing:.02em}
+  .tp-head button{border:0;background:#334155;color:#cbd5e1;border-radius:6px;width:24px;height:24px;line-height:1}
+  .tp-section{padding:12px 14px 0}
+  .tp-row{display:grid;grid-template-columns:88px 1fr;align-items:center;gap:8px;margin-bottom:8px}
+  .tp-row label{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted-2);font-weight:700}
+  .tp-row select{border:1px solid var(--line-2);border-radius:7px;padding:5px 7px;font-size:11.5px;background:#fff}
+  .tp-timer{font-family:Consolas,"Courier New",monospace;font-size:29px;font-weight:700;letter-spacing:-.02em;color:var(--navy);text-align:center;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+  .tp-status{text-align:center;font-size:11px;color:var(--muted);min-height:16px;margin-bottom:9px}
+  .tp-start{width:calc(100% - 28px);margin:0 14px 10px;height:38px}
+  .tp-actions{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:0 14px 10px}
+  .tp-actions button{border:1px solid var(--line);background:#f8fafc;border-radius:6px;padding:5px 1px;font-size:9.5px;color:#475569}
+  .tp-actions button:hover{background:#f1f5f9}
+  .tp-runs{border-top:1px solid var(--line);padding:9px 14px 12px;background:#fcfdff}
+  .tp-runs-title{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-2);font-weight:700;margin-bottom:6px}
+  .run-row{display:flex;justify-content:space-between;font-size:11px;color:#475569;padding:3px 0}
+  .run-row b{color:var(--navy);font-variant-numeric:tabular-nums}
+
+  /* log drawer */
+  .log-drawer{position:fixed;left:0;right:0;bottom:0;height:228px;background:#0b1220;color:#cbd5e1;z-index:90;border-top:1px solid #24324b;font-family:Consolas,"Courier New",monospace;font-size:11px}
+  .log-head{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#111c31;border-bottom:1px solid #24324b;font-family:"Segoe UI",sans-serif;font-size:11.5px;color:#94a3b8}
+  .log-head b{color:#e2e8f0;font-weight:600}
+  .log-head button{border:0;background:#1e293b;color:#cbd5e1;border-radius:5px;width:24px;height:24px}
+  .log-content{margin:0;padding:8px 14px 14px;height:190px;overflow:auto;white-space:pre;line-height:1.5}
+  .log-content .ev{color:#93c5fd}
+  .log-content .ok{color:#6ee7b7}
+  .log-content .fail{color:#fca5a5}
+
+  .toast{
+    position:fixed;top:78px;left:50%;transform:translateX(-50%) translateY(-8px);
+    background:#0f172a;color:#fff;padding:10px 16px;border-radius:9px;font-size:12.5px;
+    box-shadow:0 12px 30px rgba(15,23,42,.3);opacity:0;pointer-events:none;transition:.18s;z-index:120;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.err{background:#991b1b}
+
+  @media (max-width:1100px){
+    #screen-catalog{grid-template-columns:210px minmax(0,1fr)}
+    .detail{display:none}
+    #screen-qa{grid-template-columns:1fr}
+    .qa-sources{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">RL</div>
+    <div>
+      <div class="brand-title">ResiliLib / LIB-AI-RAG</div>
+      <div class="brand-sub">Электронная библиотека научных публикаций</div>
+    </div>
+  </div>
+  <nav class="main-nav">
+    <button class="nav-btn active" data-screen="catalog">Каталог</button>
+    <button class="nav-btn" data-screen="qa">Интеллект Q&amp;A</button>
+    <button class="nav-btn accent" id="btn-application">+ Заявка в фонд</button>
+  </nav>
+  <div class="user">
+    <div class="avatar">ИГ</div>
+    <div><b>Гиндуллин И.С.</b><span>Исследователь · ИВТ-ПО-401Б</span></div>
+  </div>
+</header>
+
+<main>
+  <!-- ================= E1 ================= -->
+  <section id="screen-catalog" class="screen active">
+    <aside class="facets">
+      <div class="facets-head"><b>Фасетные фильтры</b><button class="link-btn" id="facets-reset">Сброс</button></div>
+
+      <div class="facet">
+        <div class="facet-title">Период издания</div>
+        <div class="range-row"><span>2018</span><span id="year-label">2026</span></div>
+        <input type="range" min="2018" max="2026" value="2026" id="year-range">
+      </div>
+
+      <div class="facet">
+        <div class="facet-title">Тематические рубрики (УДК)</div>
+        <label class="check"><input type="checkbox" checked>004.8 Искусственный интеллект</label>
+        <label class="check"><input type="checkbox" checked>004.7 Телекоммуникации</label>
+        <label class="check"><input type="checkbox">004.4 Разработка ПО</label>
+        <label class="check"><input type="checkbox">519.7 Прикладная математика</label>
+      </div>
+
+      <div class="facet">
+        <div class="facet-title">Тип первоисточника</div>
+        <label class="check"><input type="checkbox" checked>Статья ВАК / Scopus <span class="tag-count">18</span></label>
+        <label class="check"><input type="checkbox" checked>Монография <span class="tag-count">4</span></label>
+        <label class="check"><input type="checkbox">Отчёт НИОКР <span class="tag-count">2</span></label>
+      </div>
+
+      <div class="facet">
+        <div class="facet-title">Структура контента</div>
+        <label class="check"><input type="checkbox" checked>Содержит математические формулы</label>
+        <label class="check"><input type="checkbox">Содержит сводные таблицы данных</label>
+        <label class="check"><input type="checkbox">Есть исходный код</label>
+      </div>
+    </aside>
+
+    <section class="results">
+      <div class="search-row">
+        <div class="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          <input id="search-input" type="text" autocomplete="off"
+                 placeholder="Семантический поиск: введите методику, термин или концепцию…">
+        </div>
+        <button class="btn primary" id="btn-search">Найти</button>
+      </div>
+      <div class="results-meta" id="results-meta">
+        <span>Найдено публикаций: <b>24</b> · сортировка по релевантности RRF</span>
+        <span class="chip blue">Similarity Threshold ≥ 0,70</span>
+      </div>
+
+      <article class="article-card selected" data-id="a1">
+        <div class="article-top">
+          <div class="article-title">Архитектура отказоустойчивых RAG-систем на основе квантованных моделей LLM и векторных индексов HNSW</div>
+          <div class="rrf"><b>0,94</b><span>RRF score</span></div>
+        </div>
+        <div class="article-meta">Авторы: <b>Насыров Р.В., Гиндуллин И.С.</b> · Журнал: Вестник УУНиТ, 2026 · DOI: 10.15829/resilib-2026-01</div>
+        <div class="abstract">«…Применение паттерна <mark>Circuit Breaker</mark> для защиты GPU-контура инференса позволяет переключить поисковый запрос на полнотекстовый индекс <mark>PostgreSQL FTS (GIN)</mark> за время ≤ 120 мс, гарантируя непрерывность работы при перегрузках памяти…»</div>
+      </article>
+
+      <article class="article-card" data-id="a2">
+        <div class="article-top">
+          <div class="article-title">Сравнительный анализ моделей эмбеддингов bge-m3 и e5-multilingual в задачах семантического канкинга</div>
+          <div class="rrf"><b>0,88</b><span>RRF score</span></div>
+        </div>
+        <div class="article-meta">Авторы: <b>Иванов А.П., Семенов К.М.</b> · Журнал: Программная инженерия, 2025 · DOI: 10.15829/prog-2025-08</div>
+        <div class="abstract">«…Экспериментальные замеры показали превосходство модели bge-m3 при извлечении терминов из двухколоночных академических статей с перекрытием чанков 50 токенов…»</div>
+      </article>
+
+      <article class="article-card" data-id="a3">
+        <div class="article-top">
+          <div class="article-title">Методы изоляции дефектов парсинга PDF в очереди Dead Letter Queue (DLQ)</div>
+          <div class="rrf"><b>0,79</b><span>RRF score</span></div>
+        </div>
+        <div class="article-meta">Авторы: <b>Чубараева А.О., Ахметов Р.Р.</b> · Журнал: Телекоммуникации и защита информации, 2025 · DOI: 10.15829/telecom-2025-14</div>
+        <div class="abstract">«…Анализ коэффициента уверенности OCR (Confidence Score) перед векторизацией исключает попадание искажённых текстовых слоёв в векторную базу pgvector…»</div>
+      </article>
+    </section>
+
+    <aside class="detail">
+      <div class="detail-label">Карточка статьи</div>
+      <h2 id="detail-title">Архитектура отказоустойчивых RAG-систем на основе квантованных моделей LLM и векторных индексов HNSW</h2>
+      <div class="detail-authors" id="detail-authors">Насыров Р.В., Гиндуллин И.С. · Вестник УУНиТ · Опубликовано 15.02.2026</div>
+      <div class="detail-badges">
+        <span class="chip blue">HNSW pgvector</span>
+        <span class="chip green">Confidence: 99,4 %</span>
+        <span class="chip amber">Чанков: 48</span>
+      </div>
+      <div class="detail-block">
+        <h3>Аннотация</h3>
+        <p id="detail-abstract">В статье рассматриваются методы синтеза высоконадёжных архитектур корпоративных библиотек с RAG-ассистентами, использующими локальные модели инференса. Приведены результаты нагрузочного тестирования и расчёт вероятности отказа при деградации GPU.</p>
+      </div>
+      <div class="detail-block">
+        <h3>Метаданные</h3>
+        <div class="meta-grid">
+          <span>DOI</span><span id="detail-doi">10.15829/resilib-2026-01</span>
+          <span>Язык</span><span>Русский</span>
+          <span>Страниц</span><span id="detail-pages">22</span>
+          <span>Лицензия</span><span>CC BY 4.0</span>
+        </div>
+      </div>
+      <div class="detail-actions">
+        <button class="btn primary wide" id="btn-download">↓ Скачать оригинал (PDF, 4,2 МБ)</button>
+        <button class="btn wide" id="btn-cite">❝ Сформировать цитату (ГОСТ/BibTeX)</button>
+        <button class="btn wide" id="btn-ask">💬 Задать вопрос ассистенту по статье</button>
+      </div>
+      <div class="detail-block">
+        <h3>Доступность</h3>
+        <p>Полный текст доступен по подписке УУНиТ. PDF открывается во встроенном просмотрщике; цитирование разрешено без ограничений.</p>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ================= E2 ================= -->
+  <section id="screen-qa" class="screen">
+    <div class="qa-main">
+      <div class="qa-card">
+        <div class="qa-head">
+          <div class="icon">?</div>
+          <div>
+            <h2>Интеллект Q&amp;A по фонду</h2>
+            <p>Гибридный поиск (HNSW + FTS) и генерация ответа с проверяемыми цитатами</p>
+          </div>
+        </div>
+        <div class="qa-input-row">
+          <input id="qa-input" type="text" autocomplete="off"
+                 placeholder="Сформулируйте исследовательский вопрос по материалам фонда…">
+          <button class="btn primary" id="btn-send">Отправить</button>
+        </div>
+        <div class="qa-hint">Ответ формируется по трём источникам; каждая цитата открывает PDF на указанной странице.</div>
+
+        <div id="qa-waiting" class="qa-waiting hidden">
+          <span class="dots"><i></i><i></i><i></i></span>
+          Синтез ответа: потоковый вывод, проверка цитат…
+        </div>
+
+        <article id="qa-answer" class="qa-answer hidden">
+          <div class="answer-label">Синтезированный ответ</div>
+          <div class="answer-text">
+            <p><b>Как механизм Circuit Breaker обеспечивает непрерывность поиска при отказе GPU?</b></p>
+            <p>В проектируемой системе механизм <b>Circuit Breaker</b> непрерывно контролирует состояние GPU-модуля векторизации и генерации. При возникновении ошибок тайм-аута или превышении лимита видеопамяти VRAM
+              <button class="citation" data-page="14">[Статья 1, стр. 14]</button>
+              система размыкает цепь вызова локальной нейросети и автоматически переходит в режим плавной деградации (Graceful Degradation S1).</p>
+            <p>В этом состоянии генеративный синтез временно блокируется, а поисковые запросы маршрутизируются в лексический индекс
+              <button class="citation" data-page="15">[Статья 1, стр. 15]</button>
+              <b>PostgreSQL FTS (GIN)</b>. Пользователю транслируется прямая выборка найденных текстовых фрагментов с точными сносками, что исключает падение сервиса в ошибку 500/503 и повышает коэффициент готовности до K<sub>г</sub> = 0,9995
+              <button class="citation" data-page="42">[Статья 3, стр. 42]</button>.</p>
+            <p>Экспериментальные замеры подтверждают снижение вероятности отказа сервиса на 92 % по сравнению с синхронными блокирующими вызовами.</p>
+          </div>
+          <div class="answer-foot">
+            <div class="meta">Точность фактов (Faithfulness): 98,4 % · Сносок проверено: 3 · Время синтеза: 2,5 с</div>
+            <div class="vote-row">
+              <button class="btn" data-vote="up">👍 Полезно</button>
+              <button class="btn" data-vote="down">👎 Неточно</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <aside class="qa-sources">
+      <div class="source-head"><b>Источники и история</b><span class="chip blue">3 источника</span></div>
+      <div class="source-card"><b>[1] Насыров, Гиндуллин (2026)</b>Архитектура отказоустойчивых RAG-систем…<br>Сходство: <span class="score">0,94</span> · Чанков: 2</div>
+      <div class="source-card"><b>[2] Иванов, Семенов (2025)</b>Сравнительный анализ моделей эмбеддингов…<br>Сходство: <span class="score">0,88</span> · Чанков: 1</div>
+      <div class="source-card"><b>[3] Чубараева, Ахметов (2025)</b>Методы изоляции дефектов парсинга PDF…<br>Сходство: <span class="score">0,79</span> · Чанков: 1</div>
+      <div class="source-head" style="margin-top:16px"><b>История диалога</b><button class="link-btn">Очистить</button></div>
+      <div class="source-card muted">В текущей сессии вопросов пока нет.</div>
+    </aside>
+  </section>
+</main>
+
+<!-- ================= PDF viewer ================= -->
+<div id="pdf-viewer" class="overlay hidden">
+  <div class="pdf-dialog">
+    <div class="pdf-toolbar">
+      <b id="pdf-title">Статья_1_Насыров.pdf</b>
+      <span class="spacer"></span>
+      <button id="pdf-prev">←</button>
+      <span>Стр. <b id="pdf-page-num">14</b> из 22</span>
+      <button id="pdf-next">→</button>
+      <button id="pdf-close">Закрыть ✕</button>
+    </div>
+    <div class="pdf-stage">
+      <div class="pdf-page">
+        <div class="journal">Вестник УУНиТ · Серия «Телекоммуникационные системы» · 2026 · Т. 12, № 1</div>
+        <h1>Архитектура отказоустойчивых RAG-систем на основе квантованных моделей LLM и векторных индексов HNSW</h1>
+        <div class="authors">Р. В. Насыров, И. С. Гиндуллин · Уфимский университет науки и технологий</div>
+        <h2>3. Архитектура отказоустойчивости (Methods &amp; Fault Tolerance)</h2>
+        <p>Для предотвращения каскадных сбоев в микросервисной архитектуре инфраструктуры внедрён поведенческий паттерн автоматического размыкания цепи.</p>
+        <div class="highlight">
+          <b>Исходный доказательный чанк (Chunk ID #412)</b>
+          «…При перегрузке GPU-памяти Circuit Breaker переводит систему в режим плавной деградации S1 (Graceful Degradation), исключая сбои HTTP 500 и транслируя прямые совпадения FTS…»
+        </div>
+        <p>Экспериментальные замеры подтверждают снижение вероятности отказа сервиса на 92 % по сравнению с синхронными блокирующими вызовами.</p>
+        <h2>4. Методика эксперимента</h2>
+        <p>Нагрузочное тестирование проводилось на стенде с GPU NVIDIA A100 (40 ГБ), 64 ГБ RAM и PostgreSQL 16 с расширением pgvector. В качестве генеративной модели использовалась квантованная LLM с 8-битными весами.</p>
+        <p>Каждый сценарий выполнялся 500 раз; фиксировались задержка p95, доля успешных ответов и глубина деградации контура.</p>
+        <h2>5. Результаты</h2>
+        <p>При отказе GPU-контура время переключения на лексический индекс не превышало 120 мс, что соответствует требованиям SLA для интерактивного поиска.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Application modal ================= -->
+<div id="modal-application" class="overlay hidden">
+  <div class="dialog">
+    <div class="dialog-head">
+      <div>
+        <h2>Заявка на добавление публикации в фонд</h2>
+        <p>Диалог Д1 · форма метаданных и прикрепление PDF</p>
+      </div>
+      <button class="close-x" id="modal-close">×</button>
+    </div>
+
+    <div class="dialog-body" id="form-body">
+      <div class="form-grid">
+        <div class="field full">
+          <label for="f-title">Заглавие статьи <span>*</span></label>
+          <input id="f-title" type="text" placeholder="Полное название публикации">
+        </div>
+        <div class="field">
+          <label for="f-authors">Авторы <span>*</span></label>
+          <input id="f-authors" type="text" placeholder="Фамилия И.О., …">
+        </div>
+        <div class="field">
+          <label for="f-doi">DOI или URL <span>*</span></label>
+          <input id="f-doi" type="text" placeholder="10.xxxx/…">
+        </div>
+        <div class="field full">
+          <label for="f-reason">Обоснование включения <span>*</span></label>
+          <textarea id="f-reason" placeholder="Почему публикация соответствует тематике фонда"></textarea>
+        </div>
+        <div class="field full">
+          <label>Прикреплённый файл</label>
+          <div class="attach">
+            <div class="attach-icon">PDF</div>
+            <div class="attach-text"><b>Полный текст статьи</b>Только PDF, до 50 МБ</div>
+            <button class="btn" id="btn-attach">Прикрепить PDF</button>
+          </div>
+          <div class="file-chip hidden" id="file-chip">
+            <span>📄</span><span id="file-name">nasurov_rag_2026.pdf</span>
+            <button id="file-remove">Удалить</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="success hidden" id="form-success">
+      <div class="check">✓</div>
+      <h3>Заявка отправлена модератору</h3>
+      <p>Метаданные и PDF-файл переданы в очередь проверки. Статус заявки можно отслеживать в разделе «Управление фондом».</p>
+      <div class="num">Заявка № 2026-041 · ожидает проверки</div>
+    </div>
+
+    <div class="dialog-foot" id="form-foot">
+      <button class="btn" id="modal-cancel">Отмена</button>
+      <button class="btn primary" id="btn-submit">Отправить заявку</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Test panel ================= -->
+<div id="test-panel" class="test-panel">
+  <button id="tp-toggle" class="tp-pill">⏱ Режим испытания</button>
+  <div class="tp-body">
+    <div class="tp-head"><span>Режим испытания · ПР10</span><button id="tp-collapse">—</button></div>
+    <div class="tp-section">
+      <div class="tp-row">
+        <label for="tp-participant">Испытуемый</label>
+        <select id="tp-participant">
+          <option>P1</option><option>P2</option><option>P3</option><option>P4</option><option>P5</option>
+        </select>
+      </div>
+      <div class="tp-row">
+        <label for="tp-scenario">Сценарий</label>
+        <select id="tp-scenario">
+          <option value="S1">С1 — поиск и PDF</option>
+          <option value="S2">С2 — RAG-вопрос</option>
+          <option value="S3">С3 — заявка в фонд</option>
+        </select>
+      </div>
+    </div>
+    <div class="tp-timer" id="tp-timer">00,0 с</div>
+    <div class="tp-status" id="tp-status">Сценарий не запущен</div>
+    <button class="btn primary tp-start" id="tp-start">▶ Старт сценария</button>
+    <div class="tp-actions">
+      <button id="tp-log">Журнал</button>
+      <button id="tp-jsonl">Замеры</button>
+      <button id="tp-events">События</button>
+      <button id="tp-csv">CSV</button>
+      <button id="tp-reset">Сброс</button>
+    </div>
+    <div class="tp-runs">
+      <div class="tp-runs-title">Последние замеры</div>
+      <div id="tp-runs"><div class="muted small">Пока нет замеров</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Log drawer ================= -->
+<div id="log-drawer" class="log-drawer hidden">
+  <div class="log-head"><span><b>Журнал событий</b> · JSONL · scenario_start → scenario_end</span><button id="log-close">×</button></div>
+  <pre class="log-content" id="log-content"></pre>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $  = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const GOMS = { S1: 18.02, S2: 29.64, S3: 64.98 };
+  const SCENARIO_TITLE = {
+    S1: "С1 — поиск публикации и открытие PDF",
+    S2: "С2 — RAG-вопрос и проверка цитаты",
+    S3: "С3 — подача заявки в фонд"
+  };
+  const STORE_RUNS = "resilib_pr10_runs";
+  const STORE_EVENTS = "resilib_pr10_events";
+
+  const ARTICLES = {
+    a1: {
+      title: "Архитектура отказоустойчивых RAG-систем на основе квантованных моделей LLM и векторных индексов HNSW",
+      authors: "Насыров Р.В., Гиндуллин И.С. · Вестник УУНиТ · Опубликовано 15.02.2026",
+      abstract: "В статье рассматриваются методы синтеза высоконадёжных архитектур корпоративных библиотек с RAG-ассистентами, использующими локальные модели инференса. Приведены результаты нагрузочного тестирования и расчёт вероятности отказа при деградации GPU.",
+      doi: "10.15829/resilib-2026-01",
+      pages: "22"
+    },
+    a2: {
+      title: "Сравнительный анализ моделей эмбеддингов bge-m3 и e5-multilingual в задачах семантического канкинга",
+      authors: "Иванов А.П., Семенов К.М. · Программная инженерия · Опубликовано 12.09.2025",
+      abstract: "Экспериментально сопоставлены две мультиязычные модели эмбеддингов на корпусе научных статей. Показано влияние перекрытия чанков и стратегии нормализации на полноту семантического поиска.",
+      doi: "10.15829/prog-2025-08",
+      pages: "14"
+    },
+    a3: {
+      title: "Методы изоляции дефектов парсинга PDF в очереди Dead Letter Queue (DLQ)",
+      authors: "Чубараева А.О., Ахметов Р.Р. · Телекоммуникации и защита информации · Опубликовано 03.06.2025",
+      abstract: "Предложен конвейер контроля качества OCR и изоляции дефектных документов в DLQ. Описаны метрики Confidence Score и правила повторной векторизации.",
+      doi: "10.15829/telecom-2025-14",
+      pages: "11"
+    }
+  };
+
+  const state = {
+    participant: "P1",
+    scenario: "S1",
+    running: false,
+    t0: 0,
+    timerId: null,
+    searchDone: false,
+    answerShown: false,
+    waiting: false,
+    fileAttached: false,
+    selectedArticle: "a1",
+    errors: 0,
+    hints: 0,
+    runs: [],
+    events: [],
+    currentRunId: null,
+    logOpen: false
+  };
+
+  function fmt(seconds) {
+    return seconds.toFixed(1).replace(".", ",") + " с";
+  }
+  function nowIso() { return new Date().toISOString(); }
+
+  function toast(message, isError = false) {
+    const el = $("#toast");
+    el.textContent = message;
+    el.classList.toggle("err", isError);
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE_RUNS, JSON.stringify(state.runs.slice(-200)));
+      localStorage.setItem(STORE_EVENTS, JSON.stringify(state.events.slice(-2000)));
+    } catch (e) { /* localStorage может быть отключён политикой браузера */ }
+  }
+
+  function load() {
+    try {
+      state.runs = JSON.parse(localStorage.getItem(STORE_RUNS) || "[]") || [];
+      state.events = JSON.parse(localStorage.getItem(STORE_EVENTS) || "[]") || [];
+    } catch (e) { state.runs = []; state.events = []; }
+  }
+
+  function logEvent(action, target, outcome = "success", detail = {}) {
+    if (!state.running) return;
+    const tRel = state.t0 ? (performance.now() - state.t0) / 1000 : 0;
+    const event = {
+      run_id: state.currentRunId,
+      ts: nowIso(),
+      participant: state.participant,
+      scenario: state.scenario,
+      t_rel: Number(tRel.toFixed(2)),
+      action,
+      target,
+      outcome,
+      detail
+    };
+    state.events.push(event);
+    if (state.logOpen) renderLog();
+    save();
+  }
+
+  function renderLog() {
+    const box = $("#log-content");
+    const events = state.events.slice(-60);
+    box.innerHTML = events.map(e => {
+      const cls = e.outcome === "failure" ? "fail" : "ok";
+      const detail = Object.keys(e.detail || {}).length ? " " + JSON.stringify(e.detail) : "";
+      return `<span class="ev">${e.t_rel.toFixed(1).padStart(5, " ")}s</span> ` +
+             `<span class="${cls}">${e.action}</span> ` +
+             `<span class="ev">${e.target}</span> ${e.outcome}${detail}`;
+    }).join("\n");
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function openLog() {
+    state.logOpen = true;
+    $("#log-drawer").classList.remove("hidden");
+    $("#test-panel").classList.add("log-open");
+    renderLog();
+  }
+  function closeLog() {
+    state.logOpen = false;
+    $("#log-drawer").classList.add("hidden");
+    $("#test-panel").classList.remove("log-open");
+  }
+
+  function showScreen(name, silent = false) {
+    $$(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + name));
+    $$(".nav-btn[data-screen]").forEach(b => b.classList.toggle("active", b.dataset.screen === name));
+    if (!silent) logEvent("screen_open", name);
+  }
+
+  function selectArticle(id) {
+    const a = ARTICLES[id];
+    if (!a) return;
+    state.selectedArticle = id;
+    $$(".article-card").forEach(c => c.classList.toggle("selected", c.dataset.id === id));
+    $("#detail-title").textContent = a.title;
+    $("#detail-authors").textContent = a.authors;
+    $("#detail-abstract").textContent = a.abstract;
+    $("#detail-doi").textContent = a.doi;
+    $("#detail-pages").textContent = a.pages;
+    logEvent("article_select", id, "success");
+  }
+
+  function performSearch() {
+    const query = $("#search-input").value.trim();
+    if (!query) {
+      state.errors += 1;
+      toast("Введите поисковый запрос", true);
+      logEvent("search_submit", "search_input", "failure", { reason: "empty_query" });
+      return;
+    }
+    logEvent("search_submit", "search_input", "success", { query });
+    $("#results-meta").innerHTML = "<span>Поиск: гибридная выдача RRF…</span><span class='chip blue'>Similarity Threshold ≥ 0,70</span>";
+    $("#btn-search").disabled = true;
+    setTimeout(() => {
+      state.searchDone = true;
+      $("#btn-search").disabled = false;
+      $("#results-meta").innerHTML = "<span>Найдено публикаций: <b>3</b> · сортировка по релевантности RRF</span><span class='chip blue'>Similarity Threshold ≥ 0,70</span>";
+      logEvent("search_complete", "results_list", "success", { count: 3, rrf: "0.94/0.88/0.79" });
+    }, 800);
+  }
+
+  function openPdf(page) {
+    const p = Number(page) || 14;
+    $("#pdf-page-num").textContent = String(p);
+    $("#pdf-viewer").classList.remove("hidden");
+  }
+  function closePdf() { $("#pdf-viewer").classList.add("hidden"); }
+
+  function openModal() {
+    $("#modal-application").classList.remove("hidden");
+    logEvent("modal_open", "application_modal", "success");
+  }
+  function closeModal() {
+    $("#modal-application").classList.add("hidden");
+    $("#form-body").classList.remove("hidden");
+    $("#form-success").classList.add("hidden");
+    $("#form-foot").classList.remove("hidden");
+  }
+  function attachFile() {
+    state.fileAttached = true;
+    $("#file-chip").classList.remove("hidden");
+    $("#file-name").textContent = "nasurov_rag_2026.pdf";
+    logEvent("file_attach", "file_input", "success", { file: "nasurov_rag_2026.pdf", size: "4.2 MB" });
+  }
+  function removeFile() {
+    state.fileAttached = false;
+    $("#file-chip").classList.add("hidden");
+    logEvent("file_remove", "file_input", "success");
+  }
+
+  function submitApplication() {
+    const fields = [
+      ["f-title", "title"],
+      ["f-authors", "authors"],
+      ["f-doi", "doi"],
+      ["f-reason", "reason"]
+    ];
+    let ok = true;
+    for (const [id] of fields) {
+      const el = $("#" + id);
+      if (!el.value.trim()) { el.classList.add("invalid"); ok = false; }
+    }
+    if (!state.fileAttached) {
+      toast("Прикрепите PDF-файл публикации", true);
+      ok = false;
+    }
+    if (!ok) {
+      state.errors += 1;
+      toast("Заполните все обязательные поля", true);
+      logEvent("modal_submit", "application_form", "failure", { reason: "validation" });
+      return;
+    }
+    logEvent("modal_submit", "application_form", "success", { doi: $("#f-doi").value.trim() });
+    $("#form-body").classList.add("hidden");
+    $("#form-foot").classList.add("hidden");
+    $("#form-success").classList.remove("hidden");
+    if (state.running && state.scenario === "S3") {
+      setTimeout(() => finishRun("application_sent"), 700);
+    }
+  }
+
+  function resetScenario() {
+    closePdf();
+    closeModal();
+    showScreen("catalog", true);
+
+    $("#search-input").value = "";
+    $("#results-meta").innerHTML = "<span>Найдено публикаций: <b>24</b> · сортировка по релевантности RRF</span><span class='chip blue'>Similarity Threshold ≥ 0,70</span>";
+    selectArticle("a1");
+
+    $("#qa-input").value = "";
+    $("#qa-answer").classList.add("hidden");
+    $("#qa-waiting").classList.add("hidden");
+    $("#btn-send").disabled = false;
+
+    ["f-title", "f-authors", "f-doi", "f-reason"].forEach(id => {
+      $("#" + id).value = "";
+      $("#" + id).classList.remove("invalid");
+    });
+    state.fileAttached = false;
+    $("#file-chip").classList.add("hidden");
+
+    state.searchDone = false;
+    state.answerShown = false;
+    state.waiting = false;
+    state.errors = 0;
+    state.hints = 0;
+  }
+
+  function startRun() {
+    if (state.running) return;
+    state.participant = $("#tp-participant").value;
+    state.scenario = $("#tp-scenario").value;
+    resetScenario();
+    state.currentRunId = state.participant + "-" + state.scenario + "-" + Date.now();
+    state.running = true;
+    state.t0 = performance.now();
+    $("#tp-participant").disabled = true;
+    $("#tp-scenario").disabled = true;
+    $("#tp-start").textContent = "■ Финиш";
+    $("#tp-start").classList.remove("primary");
+    $("#tp-status").textContent = SCENARIO_TITLE[state.scenario] + " · выполняется";
+    $("#tp-timer").textContent = "00,0 с";
+    logEvent("scenario_start", state.scenario, "started", { goms: GOMS[state.scenario] });
+    toast("Сценарий запущен. Выполните задание.");
+    clearInterval(state.timerId);
+    state.timerId = setInterval(() => {
+      if (!state.running) return;
+      $("#tp-timer").textContent = fmt((performance.now() - state.t0) / 1000);
+    }, 100);
+  }
+
+  function finishRun(reason = "manual") {
+    if (!state.running) return;
+    const duration = (performance.now() - state.t0) / 1000;
+    clearInterval(state.timerId);
+    logEvent("scenario_end", state.scenario, "success", { duration: Number(duration.toFixed(2)), reason });
+    state.running = false;
+    $("#tp-participant").disabled = false;
+    $("#tp-scenario").disabled = false;
+    $("#tp-start").textContent = "▶ Старт сценария";
+    $("#tp-start").classList.add("primary");
+    $("#tp-timer").textContent = fmt(duration);
+    $("#tp-status").textContent = "Завершён · " + fmt(duration);
+    const run = {
+      run_id: state.currentRunId,
+      participant: state.participant,
+      scenario: state.scenario,
+      goms: GOMS[state.scenario],
+      duration: Number(duration.toFixed(2)),
+      errors: state.errors,
+      reason,
+      finished_at: nowIso()
+    };
+    state.runs.push(run);
+    save();
+    renderRuns();
+    toast("Сценарий завершён: " + fmt(duration) + ". Замер сохранён.");
+  }
+
+  function renderRuns() {
+    const box = $("#tp-runs");
+    if (!state.runs.length) {
+      box.innerHTML = '<div class="muted small">Пока нет замеров</div>';
+      return;
+    }
+    box.innerHTML = state.runs.slice(-4).reverse().map(r =>
+      `<div class="run-row"><span>${r.participant} · ${r.scenario}</span><b>${fmt(Number(r.duration))}</b></div>`
+    ).join("");
+  }
+
+  function exportRunsJsonl() {
+    const lines = state.runs.map(r => JSON.stringify(r)).join("\n");
+    download("resilib_pr10_runs.jsonl", lines || "{}");
+  }
+  function exportEventsJsonl() {
+    const lines = state.events.map(e => JSON.stringify(e)).join("\n");
+    download("resilib_pr10_events.jsonl", lines || "{}");
+  }
+  function exportCsv() {
+    const head = "run_id,participant,scenario,goms,duration,errors,reason,finished_at";
+    const rows = state.runs.map(r => [r.run_id, r.participant, r.scenario, r.goms, r.duration, r.errors, r.reason, r.finished_at].join(","));
+    download("resilib_pr10_runs.csv", [head].concat(rows).join("\n"));
+  }
+  function download(filename, text) {
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+
+  function fillDemoForm() {
+    $("#f-title").value = "Архитектура отказоустойчивых RAG-систем на основе квантованных моделей LLM";
+    $("#f-authors").value = "Насыров Р.В., Гиндуллин И.С.";
+    $("#f-doi").value = "10.15829/resilib-2026-01";
+    $("#f-reason").value = "Статья соответствует тематике фонда и содержит экспериментальные данные по отказоустойчивости RAG-контура.";
+    state.fileAttached = true;
+    $("#file-chip").classList.remove("hidden");
+  }
+
+  function showDemoAnswer() {
+    $("#qa-input").value = "Какие механизмы обеспечивают отказоустойчивость RAG-контура при отказе GPU?";
+    $("#qa-waiting").classList.add("hidden");
+    $("#qa-answer").classList.remove("hidden");
+    state.answerShown = true;
+  }
+
+  // ---------- events ----------
+  $$(".nav-btn[data-screen]").forEach(btn => {
+    btn.addEventListener("click", () => showScreen(btn.dataset.screen));
+  });
+  $("#btn-application").addEventListener("click", openModal);
+
+  $("#btn-search").addEventListener("click", performSearch);
+  $("#search-input").addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); performSearch(); }
+  });
+  $$(".article-card").forEach(card => {
+    card.addEventListener("click", () => selectArticle(card.dataset.id));
+  });
+
+  $("#btn-download").addEventListener("click", () => {
+    if (state.running && state.scenario === "S1" && !state.searchDone) {
+      state.errors += 1;
+      toast("Сначала введите запрос и нажмите Enter", true);
+      logEvent("download", "btn-download", "failure", { reason: "search_skipped" });
+      return;
+    }
+    logEvent("download", "btn-download", "success", { format: "pdf", size: "4.2 MB" });
+    openPdf(14);
+    if (state.running && state.scenario === "S1") setTimeout(() => finishRun("pdf_opened"), 600);
+  });
+
+  $("#btn-ask").addEventListener("click", () => {
+    showScreen("qa");
+    $("#qa-input").focus();
+  });
+
+  $("#btn-cite").addEventListener("click", () => {
+    logEvent("citation_generate", "btn-cite", "success", { style: "GOST/BibTeX" });
+    toast("Цитата скопирована в буфер обмена");
+  });
+
+  $("#btn-send").addEventListener("click", () => {
+    const q = $("#qa-input").value.trim();
+    if (q.length < 10) {
+      state.errors += 1;
+      toast("Сформулируйте вопрос подробнее", true);
+      logEvent("qa_submit", "qa_input", "failure", { reason: "too_short" });
+      return;
+    }
+    logEvent("qa_submit", "qa_input", "success", { question: q });
+    state.waiting = true;
+    $("#btn-send").disabled = true;
+    $("#qa-waiting").classList.remove("hidden");
+    $("#qa-answer").classList.add("hidden");
+    setTimeout(() => {
+      state.waiting = false;
+      state.answerShown = true;
+      $("#btn-send").disabled = false;
+      $("#qa-waiting").classList.add("hidden");
+      $("#qa-answer").classList.remove("hidden");
+      logEvent("qa_answer", "answer_block", "success", { sources: 3, latency: 2.5 });
+    }, 2500);
+  });
+  $("#qa-input").addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); $("#btn-send").click(); }
+  });
+
+  document.addEventListener("click", e => {
+    const cite = e.target.closest(".citation");
+    if (cite) {
+      const page = Number(cite.dataset.page || 14);
+      logEvent("citation_open", "citation_link", "success", { page });
+      openPdf(page);
+      if (state.running && state.scenario === "S2") setTimeout(() => finishRun("citation_verified"), 600);
+      return;
+    }
+    const vote = e.target.closest("[data-vote]");
+    if (vote) {
+      logEvent("answer_vote", "answer_block", "success", { vote: vote.dataset.vote });
+      toast("Оценка ответа сохранена");
+    }
+  });
+
+  $("#pdf-close").addEventListener("click", closePdf);
+  $("#pdf-prev").addEventListener("click", () => {
+    const n = Math.max(1, Number($("#pdf-page-num").textContent) - 1);
+    $("#pdf-page-num").textContent = String(n);
+  });
+  $("#pdf-next").addEventListener("click", () => {
+    const n = Math.min(22, Number($("#pdf-page-num").textContent) + 1);
+    $("#pdf-page-num").textContent = String(n);
+  });
+
+  $("#modal-close").addEventListener("click", closeModal);
+  $("#modal-cancel").addEventListener("click", closeModal);
+  $("#btn-attach").addEventListener("click", attachFile);
+  $("#file-remove").addEventListener("click", removeFile);
+  $("#btn-submit").addEventListener("click", submitApplication);
+  ["f-title", "f-authors", "f-doi", "f-reason"].forEach(id => {
+    $("#" + id).addEventListener("input", e => e.target.classList.remove("invalid"));
+  });
+
+  $("#tp-toggle").addEventListener("click", () => $("#test-panel").classList.add("expanded"));
+  $("#tp-collapse").addEventListener("click", () => $("#test-panel").classList.remove("expanded"));
+  $("#tp-start").addEventListener("click", () => {
+    if (state.running) finishRun("manual");
+    else startRun();
+  });
+  $("#tp-log").addEventListener("click", () => state.logOpen ? closeLog() : openLog());
+  $("#log-close").addEventListener("click", closeLog);
+  $("#tp-jsonl").addEventListener("click", () => { exportRunsJsonl(); });
+  $("#tp-events").addEventListener("click", () => { exportEventsJsonl(); });
+  $("#tp-csv").addEventListener("click", exportCsv);
+  $("#tp-reset").addEventListener("click", () => {
+    if (!confirm("Очистить все сохранённые замеры и журнал?")) return;
+    state.runs = [];
+    state.events = [];
+    save();
+    renderRuns();
+    renderLog();
+    toast("Замеры и журнал очищены");
+  });
+
+  $("#year-range").addEventListener("input", e => {
+    $("#year-label").textContent = e.target.value;
+  });
+  $("#facets-reset").addEventListener("click", () => {
+    $$(".facets input[type=checkbox]").forEach(c => c.checked = false);
+    $("#year-range").value = 2026;
+    $("#year-label").textContent = "2026";
+    toast("Фильтры сброшены");
+  });
+
+  // ---------- query params for screenshots ----------
+  load();
+  const q = new URLSearchParams(location.search);
+  if (q.get("screen") === "qa") showScreen("qa", true);
+  if (q.get("modal") === "1") {
+    openModal();
+    if (q.get("demo") === "1") fillDemoForm();
+  }
+  if (q.get("pdf") === "1") openPdf(Number(q.get("page") || 14));
+  if (q.get("panel") === "1") $("#test-panel").classList.add("expanded");
+  if (q.get("screen") === "qa" && q.get("demo") === "1") showDemoAnswer();
+  if (q.get("demo") === "1" && q.get("screen") !== "qa" && q.get("modal") !== "1") {
+    $("#search-input").value = "отказоустойчивая RAG-архитектура";
+    state.searchDone = true;
+  }
+  if (q.get("panel") === "1" && q.get("demo") === "1") {
+    state.runs = [
+      { run_id: "P1-S1-demo", participant: "P1", scenario: "S1", goms: 18.02, duration: 18.6, errors: 0, reason: "pdf_opened", finished_at: nowIso() },
+      { run_id: "P3-S2-demo", participant: "P3", scenario: "S2", goms: 29.64, duration: 32.6, errors: 0, reason: "citation_verified", finished_at: nowIso() },
+      { run_id: "P4-S3-demo", participant: "P4", scenario: "S3", goms: 64.98, duration: 76.1, errors: 1, reason: "application_sent", finished_at: nowIso() }
+    ];
+    state.events = [
+      { t_rel: 0.0, action: "scenario_start", target: "S3", outcome: "started", detail: { goms: 64.98 } },
+      { t_rel: 1.4, action: "modal_open", target: "application_modal", outcome: "success", detail: {} },
+      { t_rel: 3.2, action: "field_focus", target: "f-title", outcome: "success", detail: {} },
+      { t_rel: 9.8, action: "field_focus", target: "f-authors", outcome: "success", detail: {} },
+      { t_rel: 15.1, action: "field_focus", target: "f-doi", outcome: "success", detail: {} },
+      { t_rel: 23.7, action: "field_focus", target: "f-reason", outcome: "success", detail: {} },
+      { t_rel: 52.4, action: "file_attach", target: "file_input", outcome: "success", detail: { file: "nasurov_rag_2026.pdf" } },
+      { t_rel: 70.8, action: "modal_submit", target: "application_form", outcome: "success", detail: { doi: "10.15829/resilib-2026-01" } },
+      { t_rel: 71.5, action: "scenario_end", target: "S3", outcome: "success", detail: { duration: 71.5, reason: "application_sent" } }
+    ];
+    renderRuns();
+    openLog();
+  }
+
+  renderRuns();
+  selectArticle("a1");
+})();
+</script>
+</body>
+</html>

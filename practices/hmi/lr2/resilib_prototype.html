@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Интерактивный макет интерфейса — ResiliLib (LIB-AI-RAG-2026)</title>
+<style>
+:root {
+  --primary: #1e3a8a;
+  --primary-light: #3b82f6;
+  --primary-dark: #172554;
+  --accent: #0284c7;
+  --bg-main: #f8fafc;
+  --surface: #ffffff;
+  --border: #cbd5e1;
+  --border-light: #e2e8f0;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --badge-bg: #e0f2fe;
+  --badge-text: #0369a1;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+  background: #0f172a;
+  color: var(--text-main);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Верхняя системная панель переключения макетов (мета-навигация) */
+.meta-toolbar {
+  background: #1e293b;
+  border-bottom: 2px solid #334155;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  z-index: 1000;
+}
+
+.meta-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.meta-title {
+  color: #94a3b8;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-right: 6px;
+  font-weight: 700;
+}
+
+.meta-btn {
+  background: #334155;
+  color: #e2e8f0;
+  border: 1px solid #475569;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.meta-btn:hover {
+  background: #475569;
+  color: #ffffff;
+}
+
+.meta-btn.active {
+  background: var(--primary-light);
+  border-color: #60a5fa;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
+}
+
+.meta-btn.dialog-btn {
+  background: #065f46;
+  border-color: #059669;
+  color: #d1fae5;
+}
+
+.meta-btn.dialog-btn:hover {
+  background: #047857;
+}
+
+.view-toggle {
+  display: flex;
+  background: #0f172a;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 2px;
+}
+
+.view-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.view-btn.active {
+  background: #38bdf8;
+  color: #0f172a;
+}
+
+/* Контейнер приложения */
+.app-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-main);
+  overflow: hidden;
+  position: relative;
+}
+
+/* ОБЩИЙ КАРКАС ПРИЛОЖЕНИЯ:
+   1) Командная панель (Header): ~10% высоты
+   2) Рабочая зона: ~80% высоты (левая панель 22%, центр 56%, правая панель 22%)
+   3) Строка сообщений (Footer): ~10% высоты
+*/
+
+/* 1) КОМАНДНАЯ ПАНЕЛЬ (~10%) */
+.app-header {
+  height: 60px;
+  min-height: 60px;
+  background: var(--primary-dark);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border-bottom: 2px solid #1e3a8a;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 16px;
+  color: #ffffff;
+}
+
+.brand-text h1 {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.brand-text span {
+  font-size: 10px;
+  color: #93c5fd;
+  display: block;
+  font-weight: 500;
+}
+
+.header-search {
+  flex: 1;
+  max-width: 520px;
+  margin: 0 20px;
+  position: relative;
+}
+
+.search-input {
+  width: 100%;
+  padding: 8px 12px 8px 36px;
+  border-radius: 6px;
+  border: 1px solid #3b82f6;
+  background: #1e293b;
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.search-input:focus {
+  outline: none;
+  background: #0f172a;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 2px rgba(96,165,250,0.3);
+}
+
+.search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-pill {
+  background: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.nav-pill:hover, .nav-pill.active {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #3b82f6;
+}
+
+.user-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #0f172a;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid #334155;
+}
+
+.user-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #38bdf8;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 11px;
+}
+
+.user-info {
+  font-size: 11px;
+}
+
+.user-info .name {
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.user-info .role {
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+/* 2) РАБОЧАЯ ОБЛАСТЬ (~80%) */
+.app-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+}
+
+.panel-nav {
+  width: 22%;
+  min-width: 220px;
+  max-width: 300px;
+  background: #ffffff;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.panel-center {
+  flex: 1;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 16px;
+  position: relative;
+}
+
+.panel-details {
+  width: 22%;
+  min-width: 240px;
+  max-width: 320px;
+  background: #ffffff;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+/* 3) СТРОКА СООБЩЕНИЙ (~10%) */
+.app-footer {
+  height: 48px;
+  min-height: 48px;
+  background: #0f172a;
+  border-top: 1px solid #334155;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  font-size: 12px;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 6px rgba(22, 163, 74, 0.8);
+}
+
+.status-dot.warn {
+  background: var(--warning);
+  box-shadow: 0 0 6px rgba(217, 119, 6, 0.8);
+}
+
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+
+/* ------------------- ЭЛЕМЕНТЫ UI ВНУТРИ ПАНЕЛЕЙ ------------------- */
+.panel-header {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary-dark);
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.filter-group {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.filter-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  color: #334155;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.badge-blue { background: #e0f2fe; color: #0284c7; }
+.badge-green { background: #dcfce7; color: #15803d; }
+.badge-amber { background: #fef3c7; color: #b45309; }
+.badge-red { background: #fee2e2; color: #b91c1c; }
+
+/* Карточки статей (Э1) */
+.article-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 12px;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.article-card:hover {
+  border-color: var(--primary-light);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.08);
+}
+
+.article-card.selected {
+  border-color: #2563eb;
+  background: #f0f7ff;
+}
+
+.article-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e3a8a;
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+
+.article-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.article-snippet {
+  font-size: 12px;
+  color: #334155;
+  background: #f8fafc;
+  padding: 8px 10px;
+  border-left: 3px solid #3b82f6;
+  border-radius: 0 4px 4px 0;
+  line-height: 1.4;
+  margin-top: 6px;
+}
+
+.highlight {
+  background: #fef08a;
+  padding: 0 2px;
+  border-radius: 2px;
+  font-weight: 600;
+}
+
+/* RAG Q&A (Э2) */
+.rag-box {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.rag-question {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rag-response {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #1e293b;
+}
+
+.rag-citation {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  margin: 0 2px;
+  transition: all 0.15s;
+}
+
+.rag-citation:hover {
+  background: #dbeafe;
+  border-color: #60a5fa;
+  transform: translateY(-1px);
+}
+
+.feedback-bar {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.btn-feedback {
+  background: #f1f5f9;
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn-feedback:hover {
+  background: #e2e8f0;
+}
+
+/* PDF-превьюер (справа в Э2) */
+.pdf-viewer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #525659;
+}
+
+.pdf-toolbar {
+  background: #323639;
+  color: #f1f5f9;
+  padding: 6px 10px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pdf-page {
+  flex: 1;
+  background: #ffffff;
+  margin: 10px;
+  padding: 16px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  font-size: 10px;
+  line-height: 1.4;
+  color: #1e293b;
+  overflow-y: auto;
+}
+
+.pdf-highlight-box {
+  background: rgba(254, 240, 138, 0.4);
+  border: 2px solid #eab308;
+  padding: 6px;
+  border-radius: 4px;
+  margin: 8px 0;
+}
+
+/* Таблицы реестров (Э3, Э6) */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.data-table th {
+  background: #f1f5f9;
+  padding: 10px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
+  color: #475569;
+  border-bottom: 2px solid var(--border);
+}
+
+.data-table td {
+  padding: 10px 12px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--border-light);
+  color: #334155;
+}
+
+.data-table tr:hover {
+  background: #f8fafc;
+  cursor: pointer;
+}
+
+/* Дашборды (Э5, Э7) */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kpi-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.kpi-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.kpi-value {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--primary-dark);
+  margin-top: 4px;
+}
+
+.kpi-sub {
+  font-size: 10px;
+  color: var(--success);
+  margin-top: 2px;
+  font-weight: 600;
+}
+
+/* ------------------- РЕЖИМ СХЕМЫ (BLUEPRINT / КАРТА БЛОКОВ) ------------------- */
+.blueprint-mode .panel-nav,
+.blueprint-mode .panel-center,
+.blueprint-mode .panel-details,
+.blueprint-mode .app-header,
+.blueprint-mode .app-footer {
+  background: #f8fafc !important;
+  position: relative;
+}
+
+.blueprint-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: rgba(240, 249, 255, 0.94);
+  border: 2px dashed #0284c7;
+  padding: 12px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  z-index: 50;
+  box-shadow: inset 0 0 20px rgba(2, 132, 199, 0.1);
+}
+
+.blueprint-mode .blueprint-overlay {
+  display: flex;
+}
+
+.bp-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #0369a1;
+  margin-bottom: 6px;
+}
+
+.bp-prop {
+  font-size: 12px;
+  font-weight: 700;
+  background: #0284c7;
+  color: #ffffff;
+  padding: 2px 8px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+
+.bp-desc {
+  font-size: 11px;
+  color: #334155;
+  line-height: 1.4;
+  max-width: 90%;
+  margin-bottom: 8px;
+}
+
+.bp-funcs {
+  font-size: 10px;
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+/* МОДАЛЬНЫЕ ОКНА (Д1–Д5) */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(2px);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-backdrop.active {
+  display: flex;
+}
+
+.modal-window {
+  background: #ffffff;
+  border-radius: 10px;
+  width: 90%;
+  max-width: 540px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  animation: modalIn 0.2s ease-out;
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.modal-header {
+  padding: 14px 18px;
+  background: var(--primary-dark);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-header h3 {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 18px;
+  font-size: 13px;
+  color: #334155;
+}
+
+.form-group {
+  margin-bottom: 12px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.modal-footer {
+  padding: 12px 18px;
+  background: #f8fafc;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.btn-sec {
+  background: #f1f5f9;
+  border: 1px solid var(--border);
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-pri {
+  background: var(--primary-light);
+  color: #ffffff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+</style>
+  <link rel="stylesheet" href="event_logger.css">
+</head>
+<body>
+
+<!-- ВЕРХНЯЯ ПАНЕЛЬ ПЕРЕКЛЮЧАТЕЛЕЙ (МЕТА-МЕНЮ) -->
+<div class="meta-toolbar">
+  <div class="meta-group">
+    <span class="meta-title">Экраны системы:</span>
+    <button class="meta-btn active" onclick="switchScreen('E1')">Э1: Каталог (Исследователь)</button>
+    <button class="meta-btn" onclick="switchScreen('E2')">Э2: RAG Q&A + PDF (Исследователь)</button>
+    <button class="meta-btn" onclick="switchScreen('E3')">Э3: Фонд (Модератор)</button>
+    <button class="meta-btn" onclick="switchScreen('E4')">Э4: Очередь DLQ (Модератор)</button>
+    <button class="meta-btn" onclick="switchScreen('E5')">Э5: Аналитика TQM (Аналитик)</button>
+    <button class="meta-btn" onclick="switchScreen('E6')">Э6: Доступ RBAC (Админ)</button>
+    <button class="meta-btn" onclick="switchScreen('E7')">Э7: Мониторинг SLA (Админ)</button>
+  </div>
+  <div class="meta-group">
+    <span class="meta-title">Диалоги:</span>
+    <button class="meta-btn dialog-btn" onclick="openModal('M1')">Д1: Заявка</button>
+    <button class="meta-btn dialog-btn" onclick="openModal('M2')">Д2: Ссылка</button>
+    <button class="meta-btn dialog-btn" onclick="openModal('M3')">Д3: Отзыв TQM</button>
+    <button class="meta-btn dialog-btn" onclick="openModal('M4')">Д4: Загрузка PDF</button>
+    <button class="meta-btn dialog-btn" onclick="openModal('M5')">Д5: Пользователь</button>
+  </div>
+  <div class="view-toggle">
+    <button class="view-btn active" id="btnUI" onclick="setViewMode(false)">Интерактивный UI</button>
+    <button class="view-btn" id="btnBP" onclick="setViewMode(true)">Схема блоков (%)</button>
+  </div>
+</div>
+
+<!-- ОСНОВНОЙ КОНТЕЙНЕР ДЕСКТОПНОГО ПРИЛОЖЕНИЯ -->
+<div class="app-container" id="appRoot">
+
+  <!-- 1. КОМАНДНАЯ ПАНЕЛЬ (HEADER, ~10% высоты) -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo">RL</div>
+      <div class="brand-text">
+        <h1>ResiliLib / LIB-AI-RAG</h1>
+        <span>Электронная библиотека с ИИ-поиском</span>
+      </div>
+    </div>
+
+    <div class="header-search">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="globalSearchInput" placeholder="Семантический поиск: введите методику, термин или концепцию...">
+    </div>
+
+    <div class="header-actions">
+      <button class="nav-pill active" id="btnModeCatalog" onclick="switchScreen('E1')">Каталог</button>
+      <button class="nav-pill" id="btnModeRAG" onclick="switchScreen('E2')">Интеллект Q&A</button>
+      <button class="nav-pill" onclick="openModal('M1')">+ Заявка в фонд</button>
+      <div class="user-badge">
+        <div class="user-avatar" id="avatarLetter">И</div>
+        <div class="user-info">
+          <div class="name" id="userName">Гиндуллин И.С.</div>
+          <div class="role" id="userRole">Исследователь (ИВТ-401)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Blueprint Overlay для Header -->
+    <div class="blueprint-overlay">
+      <div class="bp-title">КОМАНДНАЯ ПАНЕЛЬ (HEADER)</div>
+      <div class="bp-prop">Высота: ~10% экрана | Ширина: 100%</div>
+      <div class="bp-desc">Глобальное инициирование действий: переключение режимов (Каталог/RAG), быстрый поиск, статус авторизации</div>
+      <div class="bp-funcs">Функции ПР4: Блок 1, Блок 2 (поисковая строка), Блок 3 (вызов RAG)</div>
+    </div>
+  </header>
+
+  <!-- 2. РАБОЧАЯ ОБЛАСТЬ (~80% высоты) -->
+  <main class="app-body">
+    
+    <!-- 2.1 ПАНЕЛЬ НАВИГАЦИИ И СТРУКТУР (ЛЕВАЯ ЗОНА, 22% ширины) -->
+    <aside class="panel-nav" id="leftNavPanel">
+      <div class="panel-header">
+        <span id="leftPanelTitle">Фасетные фильтры</span>
+        <button class="btn-sec" style="font-size: 10px; padding: 2px 6px;">Сброс</button>
+      </div>
+
+      <div id="leftNavContent">
+        <!-- Контент меняется скриптом под экран -->
+      </div>
+
+      <!-- Blueprint Overlay для левой панели -->
+      <div class="blueprint-overlay">
+        <div class="bp-title">ПАНЕЛЬ СТРУКТУР И НАВИГАЦИИ</div>
+        <div class="bp-prop">Ширина: 22% | Высота: ~80%</div>
+        <div class="bp-desc" id="bpLeftDesc">Иерархические структуры: фасетные фильтры каталога, списки Top-K источников, очереди DLQ или роли RBAC</div>
+        <div class="bp-funcs" id="bpLeftFuncs">Функции ПР4: Блок 1 (фильтры), Блок 3 (Top-K)</div>
+      </div>
+    </aside>
+
+    <!-- 2.2 РАБОЧЕЕ ПОЛЕ (ЦЕНТРАЛЬНАЯ ЗОНА, 56% ширины) -->
+    <section class="panel-center" id="centerWorkspace">
+      <div id="centerContent">
+        <!-- Контент меняется скриптом под экран -->
+      </div>
+
+      <!-- Blueprint Overlay для центральной зоны -->
+      <div class="blueprint-overlay">
+        <div class="bp-title">РАБОЧЕЕ ПОЛЕ (CENTRAL WORKSPACE)</div>
+        <div class="bp-prop">Ширина: 56% | Высота: ~80%</div>
+        <div class="bp-desc" id="bpCenterDesc">Основной когнитивный фокус: ранжированная выдача гибридного поиска, потоковый синтез ответа RAG со сносками, реестры фонда или сплит-разметка DLQ</div>
+        <div class="bp-funcs" id="bpCenterFuncs">Функции ПР4: Блок 1 (реестр), Блок 2 (ранжирование RRF), Блок 3 (SSE-генерация)</div>
+      </div>
+    </section>
+
+    <!-- 2.3 ПАНЕЛЬ СВОЙСТВ, ПАРАМЕТРОВ И ВЕРИФИКАЦИИ (ПРАВАЯ ЗОНА, 22% ширины) -->
+    <aside class="panel-details" id="rightPanel">
+      <div class="panel-header">
+        <span id="rightPanelTitle">Свойства объекта</span>
+      </div>
+
+      <div id="rightContent" style="padding: 14px; overflow-y: auto; flex: 1;">
+        <!-- Контент меняется скриптом под экран -->
+      </div>
+
+      <!-- Blueprint Overlay для правой панели -->
+      <div class="blueprint-overlay">
+        <div class="bp-title">ПАНЕЛЬ СВОЙСТВ И ВЕРИФИКАЦИИ</div>
+        <div class="bp-prop">Ширина: 22% | Высота: ~80%</div>
+        <div class="bp-desc" id="bpRightDesc">Карточка метаданных статьи, встроенный PDF-просмотрщик с подсветкой доказательного чанка на стр. X или горячая настройка порогов Circuit Breaker</div>
+        <div class="bp-funcs" id="bpRightFuncs">Функции ПР4: Блок 4 (PDF-хайлайт), Блок 6 (цитирование), Блок 12</div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- 3. СТРОКА СЛУЖЕБНЫХ СООБЩЕНИЙ И СТАТУСА (FOOTER, ~10% высоты) -->
+  <footer class="app-footer">
+    <div class="footer-left">
+      <div class="status-indicator">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusEngineText">Ядро: Штатный гибридный режим (HNSW + FTS / RRF)</span>
+      </div>
+      <span style="color: #475569;">|</span>
+      <span id="statusDetailsText">Состояние: S0 (Штатное) | Записей в каталоге: 1 420 | Чанков: 38 410</span>
+    </div>
+
+    <div class="footer-right">
+      <span>Latency p95: <strong>0.84 с</strong></span>
+      <span>VRAM: <strong>14.2 / 24 GB</strong></span>
+      <button class="btn-feedback" onclick="toggleCircuitBreaker()" style="padding: 2px 6px; font-size: 10px;">Тест Circuit Breaker</button>
+    </div>
+
+    <!-- Blueprint Overlay для Footer -->
+    <div class="blueprint-overlay">
+      <div class="bp-title">СТРОКА СЛУЖЕБНЫХ СООБЩЕНИЙ И СТАТУСА (FOOTER)</div>
+      <div class="bp-prop">Высота: ~10% экрана | Ширина: 100%</div>
+      <div class="bp-desc">Непрерывная обратная связь отказоустойчивого ядра: индикация режимов (S0 Штатный / S1 FTS-fallback), задержка p95, готовность pgvector</div>
+      <div class="bp-funcs">Функции ПР4: Блок 2 (статус деградации), Блок 12 (SLA-телеметрия)</div>
+    </div>
+  </footer>
+
+</div>
+
+<!-- МОДАЛЬНЫЕ ОКНА (Д1–Д5) -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-window">
+    <div class="modal-header">
+      <h3 id="modalTitle">Модальный диалог</h3>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody">
+      <!-- Контент модального окна -->
+    </div>
+    <div class="modal-footer" id="modalFooter">
+      <button class="btn-sec" onclick="closeModal()">Отмена</button>
+      <button class="btn-pri" id="modalSubmitBtn" onclick="submitModal()">Подтвердить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Текущее состояние
+let currentScreen = 'E1';
+let isBlueprint = false;
+let isFTSFallback = false;
+
+// База экранов
+const screensData = {
+  'E1': {
+    role: 'Исследователь (ИВТ-401)',
+    avatar: 'И',
+    name: 'Гиндуллин И.С.',
+    navActive: 'btnModeCatalog',
+    leftTitle: 'Фасетные фильтры',
+    rightTitle: 'Карточка статьи',
+    bpLeftDesc: 'Фасетная фильтрация: годы издания, дерево УДК, типы публикаций, флаги таблиц и формул',
+    bpLeftFuncs: 'Блок 1 (фасетные фильтры, сортировка)',
+    bpCenterDesc: 'Ранжированная выдача каталога и семантического поиска с подсветкой чанков и Similarity Score',
+    bpCenterFuncs: 'Блок 1 (реестр), Блок 2 (гибридный поиск pgvector + FTS по RRF)',
+    bpRightDesc: 'Инспектор метаданных: авторы, DOI, аннотация, кнопки скачивания PDF и цитирования',
+    bpRightFuncs: 'Блок 1 (метаданные), Блок 6 (скачивание, библио-ссылка)',
+    leftHtml: `
+      <div class="filter-group">
+        <div class="filter-title">Период издания</div>
+        <input type="range" min="2018" max="2026" value="2024" style="width:100%;">
+        <div style="display:flex; justify-content:space-between; font-size:11px; color:#64748b; margin-top:4px;">
+          <span>2018</span><span>2026</span>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-title">Тематические рубрики (УДК)</div>
+        <label class="checkbox-label"><input type="checkbox" checked> 004.8 Искусственный интеллект</label>
+        <label class="checkbox-label"><input type="checkbox" checked> 004.7 Телекоммуникации</label>
+        <label class="checkbox-label"><input type="checkbox"> 004.4 Разработка ПО</label>
+        <label class="checkbox-label"><input type="checkbox"> 519.7 Прикладная математика</label>
+      </div>
+      <div class="filter-group">
+        <div class="filter-title">Тип первоисточника</div>
+        <label class="checkbox-label"><input type="checkbox" checked> Статья ВАК / Scopus</label>
+        <label class="checkbox-label"><input type="checkbox"> Монография</label>
+        <label class="checkbox-label"><input type="checkbox"> Отчет НИОКР (Закрытый)</label>
+      </div>
+      <div class="filter-group">
+        <div class="filter-title">Структура контента</div>
+        <label class="checkbox-label"><input type="checkbox" checked> Содержит математические формулы</label>
+        <label class="checkbox-label"><input type="checkbox"> Содержит сводные таблицы данных</label>
+      </div>
+    `,
+    centerHtml: `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <span style="font-size:13px; font-weight:700; color:#334155;">Найдено публикаций: 24 (сортировка по релевантности RRF)</span>
+        <span class="badge badge-blue">Similarity Threshold ≥ 0.70</span>
+      </div>
+
+      <div class="article-card selected" onclick="selectArticle(1)">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div class="article-title">Архитектура отказоустойчивых RAG-систем на основе квантованных моделей LLM и векторных индексов HNSW</div>
+          <span class="badge badge-green">RRF Score: 0.94</span>
+        </div>
+        <div class="article-meta">
+          <span><strong>Авторы:</strong> Насыров Р.В., Гиндуллин И.С.</span>
+          <span><strong>Журнал:</strong> Вестник УУНиТ, 2026</span>
+          <span><strong>DOI:</strong> 10.15829/resililib-2026-01</span>
+        </div>
+        <div class="article-snippet">
+          «...Применение паттерна <span class="highlight">Circuit Breaker</span> для защиты GPU-контура инференса позволяет переключить поисковый запрос на полнотекстовый индекс <span class="highlight">PostgreSQL FTS (GIN)</span> за время ≤ 120 мс, гарантируя непрерывность работы при перегрузках памяти...»
+        </div>
+      </div>
+
+      <div class="article-card" onclick="selectArticle(2)">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div class="article-title">Сравнительный анализ моделей эмбеддингов bge-m3 и e5-multilingual в задачах семантического чанкинга</div>
+          <span class="badge badge-blue">RRF Score: 0.88</span>
+        </div>
+        <div class="article-meta">
+          <span><strong>Авторы:</strong> Иванов А.П., Семенов К.М.</span>
+          <span><strong>Журнал:</strong> Программная инженерия, 2025</span>
+          <span><strong>DOI:</strong> 10.15829/prog-2025-08</span>
+        </div>
+        <div class="article-snippet">
+          «...Экспериментальные замеры показали превосходство модели bge-m3 при извлечении терминов из двухколоночных академических статей с перекрытием чанков 50 токенов...»
+        </div>
+      </div>
+
+      <div class="article-card" onclick="selectArticle(3)">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div class="article-title">Методы изоляции дефектов парсинга PDF в очереди Dead Letter Queue (DLQ)</div>
+          <span class="badge badge-amber">RRF Score: 0.79</span>
+        </div>
+        <div class="article-meta">
+          <span><strong>Авторы:</strong> Чубараева А.О., Ахметов Р.Р.</span>
+          <span><strong>Журнал:</strong> Телекоммуникации и защита информации, 2025</span>
+          <span><strong>DOI:</strong> 10.15829/telecom-2025-14</span>
+        </div>
+        <div class="article-snippet">
+          «...Анализ коэффициента уверенности OCR (Confidence Score) перед векторизацией исключает попадание искаженных текстовых слоев в векторную базу pgvector...»
+        </div>
+      </div>
+    `,
+    rightHtml: `
+      <h3 style="font-size:14px; font-weight:800; color:#1e3a8a; margin-bottom:8px;">Архитектура отказоустойчивых RAG-систем</h3>
+      <div style="font-size:11px; color:#64748b; margin-bottom:12px;">УУНиТ, Кафедра ТКС | Опубликовано: 15.02.2026</div>
+
+      <div style="margin-bottom:12px;">
+        <span class="badge badge-blue">HNSW pgvector</span>
+        <span class="badge badge-green">Confidence: 99.4%</span>
+        <span class="badge badge-amber">Чанков: 48</span>
+      </div>
+
+      <div style="font-size:12px; line-height:1.5; color:#334155; margin-bottom:16px;">
+        <strong>Аннотация:</strong> В статье рассматриваются методы синтеза высоконадежных архитектур корпоративных библиотек с RAG-ассистентами, использующими локальные модели инференса.
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn-pri" style="width:100%; padding:8px;" onclick="alert('Скачивание PDF-файла статьи...')">⬇ Скачать оригинал (PDF, 4.2 MB)</button>
+        <button class="btn-sec" style="width:100%; padding:8px;" onclick="openModal('M2')">🔖 Сформировать цитату (ГОСТ/BibTeX)</button>
+        <button class="btn-sec" style="width:100%; padding:8px;" onclick="switchScreen('E2')">💬 Задать вопрос ассистенту по статье</button>
+      </div>
+    `
+  },
+
+  'E2': {
+    role: 'Исследователь (ИВТ-401)',
+    avatar: 'И',
+    name: 'Гиндуллин И.С.',
+    navActive: 'btnModeRAG',
+    leftTitle: 'Источники и история диалога',
+    rightTitle: 'Верификация цитаты (PDF-превью)',
+    bpLeftDesc: 'Top-K извлеченных источников и история сравнительных аналитических запросов RAG Q&A',
+    bpLeftFuncs: 'Блок 3 (выборка Top-K источников, Strict Grounding)',
+    bpCenterDesc: 'Синтезированный аналитический ответ (Qwen2.5-7B) со строгими интерактивными сносками [Статья, стр. X] и кнопками оценки TQM',
+    bpCenterFuncs: 'Блок 3 (потоковая SSE-генерация), Блок 5 (оценка полезности)',
+    bpRightDesc: 'Встроенный PDF-просмотрщик: переход на точную страницу и подсветка доказательного абзаца',
+    bpRightFuncs: 'Блок 4 (боковая панель верификации, позиционирование, хайлайт)',
+    leftHtml: `
+      <div class="panel-header" style="background:#e0f2fe; color:#0369a1;">
+        <span>Использовано источников: 3</span>
+      </div>
+      <div style="padding:10px;">
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:8px; margin-bottom:8px; font-size:11px;">
+          <div style="font-weight:700; color:#1e3a8a;">[1] Насыров, Гиндуллин (2026)</div>
+          <div style="color:#64748b;">Сходство: 0.94 | Чанков: 2</div>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:8px; margin-bottom:8px; font-size:11px;">
+          <div style="font-weight:700; color:#1e3a8a;">[2] Иванов, Семенов (2025)</div>
+          <div style="color:#64748b;">Сходство: 0.88 | Чанков: 1</div>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:8px; margin-bottom:8px; font-size:11px;">
+          <div style="font-weight:700; color:#1e3a8a;">[3] Чубараева, Ахметов (2025)</div>
+          <div style="color:#64748b;">Сходство: 0.79 | Чанков: 1</div>
+        </div>
+      </div>
+    `,
+    centerHtml: `
+      <div class="rag-box">
+        <div class="rag-question">
+          <span>❓</span>
+          <span>Как механизм Circuit Breaker обеспечивает непрерывность поиска при отказе GPU?</span>
+        </div>
+        <div class="rag-response">
+          В проектируемой системе механизм <strong>Circuit Breaker</strong> непрерывно контролирует состояние GPU-модуля векторизации и генерации. При возникновении ошибок тайм-аута или превышении лимита видеопамяти VRAM 
+          <a class="rag-citation" onclick="openPDFVerify(1, 14)">[Статья 1, стр. 14]</a> 
+          система размыкает цепь вызова локальной нейросети и автоматически переходит в режим плавной деградации (Graceful Degradation S1).
+          <br><br>
+          В этом состоянии генеративный синтез временно блокируется, а поисковые запросы маршрутизируются в лексический индекс 
+          <a class="rag-citation" onclick="openPDFVerify(1, 15)">[Статья 1, стр. 15]</a> 
+          <strong>PostgreSQL FTS (GIN)</strong>. Пользователю транслируется прямая выборка найденных текстовых фрагментов с точными сносками, что исключает падение сервиса в ошибку 500/503 и повышает коэффициент готовности до Кг = 0.9995 
+          <a class="rag-citation" onclick="openPDFVerify(3, 42)">[Статья 3, стр. 42]</a>.
+        </div>
+
+        <div class="feedback-bar">
+          <div>Точность фактов (Faithfulness): <strong>98.4%</strong> | Сносок проверено: 3</div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-feedback" onclick="alert('Спасибо! Оценка «Полезно» сохранена в контуре TQM.')">👍 Полезно</button>
+            <button class="btn-feedback" onclick="openModal('M3')">👎 Неточно / Замечание</button>
+          </div>
+        </div>
+      </div>
+    `,
+    rightHtml: `
+      <div class="pdf-viewer">
+        <div class="pdf-toolbar">
+          <span id="pdfDocName">Статья_1_Насыров.pdf</span>
+          <span>Стр. 14 из 22</span>
+        </div>
+        <div class="pdf-page">
+          <div style="font-weight:700; border-bottom:1px solid #ccc; padding-bottom:4px; margin-bottom:8px;">
+            Раздел 3. Архитектура отказоустойчивости (Methods & Fault Tolerance)
+          </div>
+          <p>
+            Для предотвращения каскадных сбоев в микросервисной архитектуре инференса внедрен поведенческий паттерн автоматического размыкания цепи.
+          </p>
+          <div class="pdf-highlight-box">
+            <strong>Исходный доказательный чанк (Chunk ID #412):</strong><br>
+            «...При перегрузке GPU паттерн Circuit Breaker переводит систему в режим деградации S1 (Graceful Degradation), исключая сбои HTTP 500 и транслируя прямые совпадения FTS...»
+          </div>
+          <p>
+            Экспериментальные замеры подтверждают снижение вероятности отказа сервиса на 92% по сравнению с синхронными блокирующими вызовами.
+          </p>
+        </div>
+      </div>
+    `
+  },
+
+  'E3': {
+    role: 'Модератор (Библиограф)',
+    avatar: 'М',
+    name: 'Оператор фонда',
+    navActive: '',
+    leftTitle: 'Статусы фонда',
+    rightTitle: 'Инспектор публикации',
+    bpLeftDesc: 'Фильтрация фонда по коллекциям и этапам конвейера индексации',
+    bpLeftFuncs: 'Блок 8 (статусы обработки, коллекции)',
+    bpCenterDesc: 'Таблица публикаций фонда: метаданные, показатель Confidence Score и статус векторизации',
+    bpCenterFuncs: 'Блок 8 (реестр фонда, публикация, замена PDF)',
+    bpRightDesc: 'Форма редактирования библиографических полей и запуск переиндексации',
+    bpRightFuncs: 'Блок 8 (редактирование карточки, сохранение в СУБД)',
+    leftHtml: `
+      <div class="filter-group">
+        <div class="filter-title">Состояние конвейера</div>
+        <label class="checkbox-label"><input type="checkbox" checked> Опубликовано (1 420)</label>
+        <label class="checkbox-label"><input type="checkbox" checked> Индексируется (4)</label>
+        <label class="checkbox-label"><input type="checkbox"> В очереди ошибок DLQ (2)</label>
+        <label class="checkbox-label"><input type="checkbox"> Требует уточнения (8)</label>
+      </div>
+      <div style="padding:14px;">
+        <button class="btn-pri" style="width:100%;" onclick="openModal('M4')">⬆ Пакетная загрузка PDF</button>
+      </div>
+    `,
+    centerHtml: `
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Заглавие публикации</th>
+            <th>Авторы</th>
+            <th>Confidence</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr onclick="alert('Выбрана статья #101')">
+            <td>#101</td>
+            <td><strong>Архитектура отказоустойчивых RAG-систем</strong></td>
+            <td>Насыров, Гиндуллин</td>
+            <td><span class="badge badge-green">99.4%</span></td>
+            <td><span class="badge badge-blue">Опубликовано</span></td>
+          </tr>
+          <tr onclick="alert('Выбрана статья #102')">
+            <td>#102</td>
+            <td>Сравнительный анализ моделей bge-m3 и e5</td>
+            <td>Иванов, Семенов</td>
+            <td><span class="badge badge-green">98.1%</span></td>
+            <td><span class="badge badge-blue">Опубликовано</span></td>
+          </tr>
+          <tr onclick="switchScreen('E4')" style="background:#fef2f2;">
+            <td>#103</td>
+            <td>Методы изоляции дефектов парсинга PDF (скан)</td>
+            <td>Чубараева, Ахметов</td>
+            <td><span class="badge badge-red">54.2%</span></td>
+            <td><span class="badge badge-red">Ошибка в DLQ</span></td>
+          </tr>
+        </tbody>
+      </table>
+    `,
+    rightHtml: `
+      <div class="form-group">
+        <label>Заглавие статьи:</label>
+        <input type="text" class="form-control" value="Архитектура отказоустойчивых RAG-систем">
+      </div>
+      <div class="form-group">
+        <label>DOI идентификатор:</label>
+        <input type="text" class="form-control" value="10.15829/resililib-2026-01">
+      </div>
+      <div class="form-group">
+        <label>Рубрика УДК:</label>
+        <input type="text" class="form-control" value="004.89; 004.75">
+      </div>
+      <button class="btn-pri" style="width:100%; margin-top:10px;" onclick="alert('Изменения успешно сохранены в PostgreSQL!')">Сохранить метаданные</button>
+    `
+  },
+
+  'E4': {
+    role: 'Модератор (Библиограф)',
+    avatar: 'М',
+    name: 'Оператор фонда',
+    navActive: '',
+    leftTitle: 'Очередь сбоев DLQ (2)',
+    rightTitle: 'Параметры переиндексации',
+    bpLeftDesc: 'Список дефектных PDF-документов, изолированных из-за сложной верстки или сбоя OCR',
+    bpLeftFuncs: 'Блок 9 (очередь ошибок индексации, Dead Letter Queue)',
+    bpCenterDesc: 'Сплит-редактор разметки: скан документа слева, извлеченный текст с разметкой разделов справа',
+    bpCenterFuncs: 'Блок 9 (ручная правка разметки, просмотр лога парсера)',
+    bpRightDesc: 'Выбор альтернативного профиля OCR/парсера и кнопка перезапуска векторизации',
+    bpRightFuncs: 'Блок 9 (выбор OCR, перезапуск индексации, отбраковка)',
+    leftHtml: `
+      <div style="padding:10px;">
+        <div style="background:#fee2e2; border:1px solid #f87171; border-radius:6px; padding:8px; margin-bottom:8px; font-size:11px; cursor:pointer;">
+          <div style="font-weight:700; color:#991b1b;">Doc_048_Report.pdf</div>
+          <div style="color:#7f1d1d;">Ошибка двухколоночной верстки (Confidence: 54%)</div>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:8px; margin-bottom:8px; font-size:11px; cursor:pointer;">
+          <div style="font-weight:700; color:#334155;">Scan_1998_Monograph.pdf</div>
+          <div style="color:#64748b;">Битая таблица символов (Confidence: 61%)</div>
+        </div>
+      </div>
+    `,
+    centerHtml: `
+      <div style="display:flex; height:100%; gap:12px;">
+        <div style="flex:1; background:#ffffff; border:1px solid #cbd5e1; border-radius:6px; padding:12px; font-size:11px; overflow-y:auto;">
+          <div style="font-weight:700; color:#991b1b; margin-bottom:6px;">Скан-образ первоисточника (PDF):</div>
+          <div style="background:#f1f5f9; height:180px; display:flex; align-items:center; justify-content:center; border:1px dashed #94a3b8; color:#64748b;">
+            [Двухколоночный академический макет со сложной таблицей]
+          </div>
+        </div>
+        <div style="flex:1; background:#ffffff; border:1px solid #cbd5e1; border-radius:6px; padding:12px; font-size:11px; overflow-y:auto;">
+          <div style="font-weight:700; color:#1e3a8a; margin-bottom:6px;">Извлеченный текст с разметкой:</div>
+          <textarea class="form-control" style="height:220px; font-family:monospace; font-size:11px;">
+# Раздел: Results
+Колонка 1 склеена с Колонкой 2.
+[Таблица 1]: Показатели задержки...
+          </textarea>
+        </div>
+      </div>
+    `,
+    rightHtml: `
+      <div class="form-group">
+        <label>Профиль парсера / OCR:</label>
+        <select class="form-control">
+          <option>Grobid (Academic Layout v0.8)</option>
+          <option selected>Marker + Tesseract (OCR Fallback)</option>
+          <option>PyMuPDF Raw Text</option>
+        </select>
+      </div>
+      <button class="btn-pri" style="width:100%; margin-top:10px;" onclick="alert('Документ возвращен в штатный конвейер векторизации!'); switchScreen('E3');">🔄 Повторить индексацию</button>
+      <button class="btn-sec" style="width:100%; margin-top:8px; color:#b91c1c;" onclick="alert('Файл отбракован и удален из очереди DLQ.')">🗑 Отклонить и удалить</button>
+    `
+  },
+
+  'E5': {
+    role: 'Модератор / Аналитик',
+    avatar: 'А',
+    name: 'Аналитик фонда',
+    navActive: '',
+    leftTitle: 'Разделы аналитики',
+    rightTitle: 'Срезы и фильтры',
+    bpLeftDesc: 'Навигация по типам отчетов: сводка фонда, поисковая активность, качество TQM, отказы DLQ',
+    bpLeftFuncs: 'Блок 10 (навигация по отчетам)',
+    bpCenterDesc: 'Дашборд KPI: карточки объемов фонда, график динамики RAG-запросов и круговая диаграмма TQM',
+    bpCenterFuncs: 'Блок 10 (графики и сводки), Блок 5 (телеметрия TQM)',
+    bpRightDesc: 'Фильтры периода, подразделений и кнопки экспорта сводного отчета в PDF/Excel',
+    bpRightFuncs: 'Блок 10 (фильтрация и экспорт XLSX/PDF)',
+    leftHtml: `
+      <div style="padding:8px;">
+        <div style="padding:8px 10px; background:#e0f2fe; color:#0369a1; border-radius:6px; font-weight:700; font-size:12px; margin-bottom:4px;">📊 Сводка фонда (KPI)</div>
+        <div style="padding:8px 10px; color:#475569; font-size:12px; margin-bottom:4px;">🔍 Поисковые тренды</div>
+        <div style="padding:8px 10px; color:#475569; font-size:12px; margin-bottom:4px;">⭐ Метрики качества TQM</div>
+        <div style="padding:8px 10px; color:#475569; font-size:12px;">⚠️ Статистика очереди DLQ</div>
+      </div>
+    `,
+    centerHtml: `
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Объем фонда</div>
+          <div class="kpi-value">1 420</div>
+          <div class="kpi-sub">+12 статей за неделю</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">RAG-запросов</div>
+          <div class="kpi-value">3 840</div>
+          <div class="kpi-sub">p95 = 0.84 с</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Точность (Faithfulness)</div>
+          <div class="kpi-value">96.8%</div>
+          <div class="kpi-sub">TQM Контур</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Разбор DLQ</div>
+          <div class="kpi-value">98.5%</div>
+          <div class="kpi-sub">2 сбоя в очереди</div>
+        </div>
+      </div>
+
+      <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:14px; margin-bottom:12px;">
+        <div style="font-size:13px; font-weight:700; color:#1e3a8a; margin-bottom:8px;">Динамика обращений к библиотеке (исследовательская активность)</div>
+        <div style="height:120px; background:#f8fafc; border:1px dashed #cbd5e1; display:flex; align-items:center; justify-content:center; color:#64748b; font-size:12px;">
+          📈 [Временной ряд: 85% семантический поиск, 15% точный лексический FTS]
+        </div>
+      </div>
+    `,
+    rightHtml: `
+      <div class="form-group">
+        <label>Интервал отчета:</label>
+        <select class="form-control"><option>Текущий месяц (Октябрь 2026)</option><option>3-й квартал 2026</option></select>
+      </div>
+      <div class="form-group">
+        <label>Подразделение вуза:</label>
+        <select class="form-control"><option>Все кафедры</option><option>Кафедра ТКС</option></select>
+      </div>
+      <button class="btn-pri" style="width:100%; margin-top:10px;" onclick="alert('Формирование отчета в формате PDF...')">📄 Экспорт отчета в PDF</button>
+      <button class="btn-sec" style="width:100%; margin-top:6px;" onclick="alert('Выгрузка Excel сформирована!')">📊 Выгрузить данные (XLSX)</button>
+    `
+  },
+
+  'E6': {
+    role: 'Системный администратор',
+    avatar: 'A',
+    name: 'Администратор системы',
+    navActive: '',
+    leftTitle: 'Роли системы (RBAC)',
+    rightTitle: 'Параметры учетной записи',
+    bpLeftDesc: 'Дерево системных ролей RBAC и фильтрация реестра пользователей',
+    bpLeftFuncs: 'Блок 11 (матрица ролей, защита системных ролей)',
+    bpCenterDesc: 'Таблица пользователей, привязка кафедр, статусы активности и матрица прав доступа',
+    bpCenterFuncs: 'Блок 11 (реестр пользователей, создание, блокировка)',
+    bpRightDesc: 'Карточка пользователя, редактирование прав допуска к закрытым отчетам НИОКР',
+    bpRightFuncs: 'Блок 11 (редактирование, смена роли, отзыв сессий)',
+    leftHtml: `
+      <div style="padding:10px;">
+        <div style="padding:6px 10px; background:#e0f2fe; color:#0369a1; border-radius:4px; font-weight:700; font-size:12px; margin-bottom:4px;">Все пользователи (142)</div>
+        <div style="padding:6px 10px; color:#475569; font-size:12px; margin-bottom:4px;">Исследователи (128)</div>
+        <div style="padding:6px 10px; color:#475569; font-size:12px; margin-bottom:4px;">Модераторы архива (10)</div>
+        <div style="padding:6px 10px; color:#475569; font-size:12px;">Администраторы (4)</div>
+      </div>
+    `,
+    centerHtml: `
+      <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+        <span style="font-weight:700; font-size:13px;">Реестр учетных записей</span>
+        <button class="btn-pri" onclick="openModal('M5')">+ Создать пользователя</button>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>ФИО</th><th>Логин/Email</th><th>Роль</th><th>Подразделение</th><th>Статус</th></tr></thead>
+        <tbody>
+          <tr><td>Гиндуллин И.С.</td><td>gindullin@uust.ru</td><td><span class="badge badge-blue">Исследователь</span></td><td>ИВТ-401</td><td><span class="badge badge-green">Активен</span></td></tr>
+          <tr><td>Насыров Р.В.</td><td>nasyrov@uust.ru</td><td><span class="badge badge-amber">Модератор</span></td><td>Кафедра ТКС</td><td><span class="badge badge-green">Активен</span></td></tr>
+          <tr><td>Администратор 01</td><td>admin@uust.ru</td><td><span class="badge badge-red">Админ</span></td><td>ИТ-Центр</td><td><span class="badge badge-green">Активен</span></td></tr>
+        </tbody>
+      </table>
+    `,
+    rightHtml: `
+      <div class="form-group"><label>ФИО сотрудника:</label><input type="text" class="form-control" value="Гиндуллин И.С."></div>
+      <div class="form-group"><label>Роль доступа:</label><select class="form-control"><option selected>Исследователь</option><option>Модератор</option><option>Администратор</option></select></div>
+      <div class="form-group"><label class="checkbox-label"><input type="checkbox" checked> Доступ к закрытым отчетам НИОКР</label></div>
+      <button class="btn-sec" style="width:100%; color:#b91c1c; margin-top:10px;" onclick="alert('Сессии пользователя аннулированы, доступ заблокирован!')">🚫 Заблокировать учетную запись</button>
+    `
+  },
+
+  'E7': {
+    role: 'Системный администратор',
+    avatar: 'A',
+    name: 'Администратор системы',
+    navActive: '',
+    leftTitle: 'Узлы кластера',
+    rightTitle: 'Конфигурация ядра ИИ',
+    bpLeftDesc: 'Список вычислительных сервисов: API Gateway, FastAPI, PostgreSQL pgvector, GPU vLLM',
+    bpLeftFuncs: 'Блок 12 (мониторинг узлов, выбор сервиса)',
+    bpCenterDesc: 'Инженерный дашборд SLA: Марковские состояния S0–S3, загрузка видеопамяти VRAM и лог Circuit Breaker',
+    bpCenterFuncs: 'Блок 12 (граф состояний S0–S3, метрики Latency p95)',
+    bpRightDesc: 'Горячая настройка параметров: Similarity Threshold, Top-K, таймаут Breaker и кнопка рестарта воркера',
+    bpRightFuncs: 'Блок 12 (горячее применение параметров, рестарт vLLM)',
+    leftHtml: `
+      <div style="padding:8px;">
+        <div style="padding:6px 10px; background:#dcfce7; color:#15803d; border-radius:4px; font-weight:700; font-size:12px; margin-bottom:4px;">● API Gateway (Nginx)</div>
+        <div style="padding:6px 10px; background:#dcfce7; color:#15803d; border-radius:4px; font-weight:700; font-size:12px; margin-bottom:4px;">● FastAPI Backend</div>
+        <div style="padding:6px 10px; background:#dcfce7; color:#15803d; border-radius:4px; font-weight:700; font-size:12px; margin-bottom:4px;">● PostgreSQL (pgvector)</div>
+        <div style="padding:6px 10px; background:#fef3c7; color:#b45309; border-radius:4px; font-weight:700; font-size:12px;">● GPU Node (Qwen2.5-7B)</div>
+      </div>
+    `,
+    centerHtml: `
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Коэффициент готовности</div><div class="kpi-value" style="color:#16a34a;">0.9995</div><div class="kpi-sub">SLA Норматив выполнен</div></div>
+        <div class="kpi-card"><div class="kpi-label">Задержка Latency p95</div><div class="kpi-value">0.84 с</div><div class="kpi-sub">Норма ≤ 1.2 с</div></div>
+        <div class="kpi-card"><div class="kpi-label">VRAM Видеопамять</div><div class="kpi-value">14.2 / 24 GB</div><div class="kpi-sub">Утилизация: 59%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Марковское состояние</div><div class="kpi-value" style="color:#0284c7;">S0 (Штатно)</div><div class="kpi-sub">Circuit Breaker: CLOSED</div></div>
+      </div>
+      <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:14px;">
+        <div style="font-size:13px; font-weight:700; color:#1e3a8a; margin-bottom:8px;">Граф состояний надежности (Марковская модель отказов)</div>
+        <div style="height:120px; background:#0f172a; color:#38bdf8; font-family:monospace; font-size:11px; padding:12px; border-radius:6px;">
+          [S0: Штатный режим HNSW+FTS] ---(OOM / timeout)---> [S1: Деградация FTS-fallback]<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|------------------------(Брак скана)---------> [S2: Изоляция в очередь DLQ]<br>
+          Текущий расчет готовности: Kг = (T_раб) / (T_раб + T_восст) = 0.9995
+        </div>
+      </div>
+    `,
+    rightHtml: `
+      <div class="form-group"><label>Similarity Threshold (Порог сходства):</label><input type="number" step="0.05" class="form-control" value="0.70"></div>
+      <div class="form-group"><label>Top-K извлекаемых чанков:</label><input type="number" class="form-control" value="5"></div>
+      <div class="form-group"><label>Таймаут Circuit Breaker (мс):</label><input type="number" class="form-control" value="2500"></div>
+      <button class="btn-pri" style="width:100%; margin-top:10px;" onclick="alert('Параметры применены в горячем режиме без рестарта сервера!')">⚡ Применить настройки (Hot-reload)</button>
+      <button class="btn-sec" style="width:100%; margin-top:6px;" onclick="alert('Воркер инференса перезапущен!')">🔄 Перезапуск GPU-воркера</button>
+    `
+  }
+};
+
+// Функция переключения экрана
+function switchScreen(screenCode) {
+  currentScreen = screenCode;
+  const data = screensData[screenCode];
+
+  // Мета-кнопки
+  document.querySelectorAll('.meta-btn').forEach(btn => {
+    btn.classList.remove('active');
+    if (btn.textContent.includes(screenCode)) btn.classList.add('active');
+  });
+
+  // Обновление профиля
+  document.getElementById('avatarLetter').textContent = data.avatar;
+  document.getElementById('userName').textContent = data.name;
+  document.getElementById('userRole').textContent = data.role;
+
+  // Обновление навигационных кнопок в Header
+  document.getElementById('btnModeCatalog').classList.remove('active');
+  document.getElementById('btnModeRAG').classList.remove('active');
+  if (data.navActive) {
+    document.getElementById(data.navActive).classList.add('active');
+  }
+
+  // Заполнение контентом
+  document.getElementById('leftPanelTitle').textContent = data.leftTitle;
+  document.getElementById('rightPanelTitle').textContent = data.rightTitle;
+
+  document.getElementById('leftNavContent').innerHTML = data.leftHtml;
+  document.getElementById('centerContent').innerHTML = data.centerHtml;
+  document.getElementById('rightContent').innerHTML = data.rightHtml;
+
+  // Обновление описаний Blueprint
+  document.getElementById('bpLeftDesc').textContent = data.bpLeftDesc;
+  document.getElementById('bpLeftFuncs').textContent = 'Функции ПР4: ' + data.bpLeftFuncs;
+  document.getElementById('bpCenterDesc').textContent = data.bpCenterDesc;
+  document.getElementById('bpCenterFuncs').textContent = 'Функции ПР4: ' + data.bpCenterFuncs;
+  document.getElementById('bpRightDesc').textContent = data.bpRightDesc;
+  document.getElementById('bpRightFuncs').textContent = 'Функции ПР4: ' + data.bpRightFuncs;
+}
+
+// Переключение режима UI / Схема блоков
+function setViewMode(blueprint) {
+  isBlueprint = blueprint;
+  document.getElementById('btnUI').classList.toggle('active', !blueprint);
+  document.getElementById('btnBP').classList.toggle('active', blueprint);
+  document.getElementById('appRoot').classList.toggle('blueprint-mode', blueprint);
+}
+
+// Тест Circuit Breaker (плавная деградация S1)
+function toggleCircuitBreaker() {
+  isFTSFallback = !isFTSFallback;
+  const dot = document.getElementById('statusDot');
+  const text = document.getElementById('statusEngineText');
+  const details = document.getElementById('statusDetailsText');
+
+  if (isFTSFallback) {
+    dot.className = 'status-dot warn';
+    text.textContent = 'Ядро: Режим плавной деградации (Graceful Degradation S1 — FTS-fallback)';
+    details.textContent = 'Внимание: GPU модуль перегружен. Поиск выполняется через PostgreSQL FTS (GIN). Сбоя 500 нет.';
+    alert('Симуляция сбоя GPU: сработал Circuit Breaker! Система автоматически переключилась в режим FTS-fallback без падения сервиса.');
+  } else {
+    dot.className = 'status-dot';
+    text.textContent = 'Ядро: Штатный гибридный режим (HNSW + FTS / RRF)';
+    details.textContent = 'Состояние: S0 (Штатное) | Записей в каталоге: 1 420 | Чанков: 38 410';
+    alert('Связь с GPU восстановлена: контур вернулся в штатное состояние S0.');
+  }
+}
+
+// Модальные диалоги
+const modals = {
+  'M1': {
+    title: 'Д1: Заявка на добавление научной публикации в фонд',
+    body: `
+      <div class="form-group"><label>Заглавие статьи:</label><input type="text" class="form-control" placeholder="Например: Методы глубокого обучения в задачах..."></div>
+      <div class="form-group"><label>Авторы публикации:</label><input type="text" class="form-control" placeholder="Иванов И.И., Петров П.П."></div>
+      <div class="form-group"><label>DOI или URL первоисточника:</label><input type="text" class="form-control" placeholder="10.15829/..."></div>
+      <div class="form-group"><label>Обоснование для включения в фонд:</label><textarea class="form-control" rows="2" placeholder="Необходимо для НИР по гранту..."></textarea></div>
+      <div class="form-group"><label>Прикрепить PDF (при наличии):</label><input type="file" class="form-control"></div>
+    `,
+    submitText: 'Отправить заявку модератору'
+  },
+  'M2': {
+    title: 'Д2: Сформировать библиографическую ссылку',
+    body: `
+      <div class="form-group">
+        <label>Стандарт оформления цитирования:</label>
+        <select class="form-control">
+          <option selected>ГОСТ Р 7.0.100-2018 (Россия)</option>
+          <option>APA 7th Edition (Международный)</option>
+          <option>IEEE Standard</option>
+          <option>BibTeX (.bib)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Готовая библиографическая запись:</label>
+        <textarea class="form-control" rows="3" readonly style="background:#f8fafc; font-family:monospace; font-size:11px;">
+Насыров Р. В., Гиндуллин И. С. Архитектура отказоустойчивых RAG-систем на основе квантованных моделей LLM // Вестник УУНиТ. 2026. Т. 31, № 1. С. 12–24. DOI: 10.15829/resililib-2026-01.
+        </textarea>
+      </div>
+    `,
+    submitText: 'Скопировать в буфер обмена'
+  },
+  'M3': {
+    title: 'Д3: Обратная связь по качеству генерации ответа (Контур TQM)',
+    body: `
+      <div class="form-group">
+        <label>Категория выявленного дефекта:</label>
+        <label class="checkbox-label"><input type="radio" name="defect" checked> Фактографическая галлюцинация модели</label>
+        <label class="checkbox-label"><input type="radio" name="defect"> Нерелевантный исходный чанк (ошибка поиска)</label>
+        <label class="checkbox-label"><input type="radio" name="defect"> Ошибка в сноске на страницу первоисточника</label>
+        <label class="checkbox-label"><input type="radio" name="defect"> Неполный или неточный ответ</label>
+      </div>
+      <div class="form-group">
+        <label>Комментарий исследователя:</label>
+        <textarea class="form-control" rows="3" placeholder="Укажите, в чем именно расхождение с первоисточником..."></textarea>
+      </div>
+    `,
+    submitText: 'Зафиксировать замечание в TQM'
+  },
+  'M4': {
+    title: 'Д4: Пакетная загрузка публикаций и запуск конвейера оцифровки',
+    body: `
+      <div style="border:2px dashed #3b82f6; background:#eff6ff; padding:20px; text-align:center; border-radius:8px; margin-bottom:12px;">
+        <div style="font-size:24px; margin-bottom:4px;">📄</div>
+        <div style="font-weight:700; color:#1e40af; font-size:13px;">Перетащите PDF-файлы сюда</div>
+        <div style="font-size:11px; color:#64748b;">Поддерживаются многоколоночные PDF до 50 МБ (Magic Bytes %PDF)</div>
+      </div>
+      <div class="form-group">
+        <label>Профиль парсинга:</label>
+        <select class="form-control">
+          <option selected>Grobid + bge-m3 (Академические статьи)</option>
+          <option>Marker Fast Engine (Монографии)</option>
+        </select>
+      </div>
+      <label class="checkbox-label"><input type="checkbox" checked> Автоматически изолировать сбои в Dead Letter Queue</label>
+    `,
+    submitText: 'Запустить парсинг и векторизацию'
+  },
+  'M5': {
+    title: 'Д5: Создание новой учетной записи пользователя',
+    body: `
+      <div class="form-group"><label>ФИО сотрудника / студента:</label><input type="text" class="form-control" placeholder="Фамилия Имя Отчество"></div>
+      <div class="form-group"><label>Корпоративный email:</label><input type="email" class="form-control" placeholder="user@uust.ru"></div>
+      <div class="form-group"><label>Кафедра / Подразделение:</label><input type="text" class="form-control" placeholder="Например: Кафедра ТКС"></div>
+      <div class="form-group">
+        <label>Назначаемая роль RBAC:</label>
+        <select class="form-control">
+          <option selected>Исследователь (научный сотрудник / студент)</option>
+          <option>Модератор (библиограф фонда)</option>
+          <option>Системный администратор</option>
+        </select>
+      </div>
+    `,
+    submitText: 'Создать аккаунт'
+  }
+};
+
+function openModal(modalKey) {
+  const m = modals[modalKey];
+  document.getElementById('modalTitle').textContent = m.title;
+  document.getElementById('modalBody').innerHTML = m.body;
+  document.getElementById('modalSubmitBtn').textContent = m.submitText;
+  document.getElementById('modalBackdrop').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('active');
+}
+
+function submitModal() {
+  alert('Операция успешно подтверждена!');
+  closeModal();
+}
+
+function selectArticle(id) {
+  document.querySelectorAll('.article-card').forEach(c => c.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+}
+
+function openPDFVerify(docId, page) {
+  switchScreen('E2');
+  document.getElementById('pdfDocName').textContent = 'Статья_' + docId + '_Верификация.pdf';
+}
+
+
+// URL query parameters support
+const urlParams = new URLSearchParams(window.location.search);
+const qScreen = urlParams.get('screen');
+const qBp = urlParams.get('bp');
+const qModal = urlParams.get('modal');
+
+if (qScreen && screensData[qScreen]) {
+  switchScreen(qScreen);
+} else {
+  switchScreen('E1');
+}
+
+if (qBp === '1' || qBp === 'true') {
+  setViewMode(true);
+}
+
+if (qModal && modals[qModal]) {
+  openModal(qModal);
+}
+</script>
+
+  <script src="event_logger.js"></script>
+</body>
+</html>

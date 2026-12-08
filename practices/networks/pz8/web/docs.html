@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PZ8 — API Gateway и Swagger сервисов</title>
+  <style>
+    :root { --navy:#0f172a; --blue:#2563eb; --muted:#64748b; --line:#e2e8f0; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#f1f5f9; color:var(--navy); font:15px/1.5 "Segoe UI",Arial,sans-serif; }
+    header { background:linear-gradient(100deg,#0b1220,#16233b); color:#e2e8f0; padding:26px 34px; }
+    header h1 { margin:0; font-size:24px; }
+    header p { margin:6px 0 0; color:#94a3b8; font-size:13px; }
+    main { max-width:1080px; margin:30px auto; padding:0 22px 40px; }
+    .intro { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 22px; margin-bottom:18px; }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; }
+    .badge { display:inline-block; padding:3px 9px; border-radius:999px; background:#eff6ff; color:var(--blue); font-size:11px; font-weight:700; }
+    .card h2 { font-size:17px; margin:10px 0 6px; }
+    .card p { color:var(--muted); font-size:12.5px; min-height:48px; }
+    .port { font-family:Consolas,monospace; background:#f8fafc; border:1px solid var(--line); border-radius:7px; padding:5px 8px; font-size:12px; display:inline-block; }
+    a.btn { display:block; text-align:center; margin-top:12px; background:var(--blue); color:#fff; text-decoration:none; padding:9px 12px; border-radius:9px; font-weight:600; font-size:13px; }
+    a.btn.secondary { background:#fff; color:#334155; border:1px solid #cbd5e1; margin-top:7px; }
+    .note { margin-top:18px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; border-radius:10px; padding:12px 14px; font-size:12.5px; }
+    code { font-family:Consolas,monospace; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>PZ8 — API Gateway над отдельными сервисами</h1>
+  <p>Общий интерфейс уже есть, но код сервисов ещё не объединён: у каждого свой Swagger</p>
+</header>
+<main>
+  <div class="intro">
+    <b>Как смотреть:</b> откройте общий интерфейс gateway или Swagger отдельного сервиса. Gateway проксирует
+    <code>/api/v1/publications</code>, <code>/api/v1/qa</code> и <code>/api/v1/applications</code> в три процесса.
+  </div>
+  <div class="grid">
+    <section class="card">
+      <span class="badge">Catalog</span>
+      <h2>Сервис каталога</h2>
+      <p>Отдельный процесс и отдельная SQLite. Swagger показывает только методы каталога.</p>
+      <div class="port">http://127.0.0.1:8017</div>
+      <a class="btn" href="http://127.0.0.1:8017/docs">Swagger UI каталога</a>
+    </section>
+    <section class="card">
+      <span class="badge">Q&amp;A</span>
+      <h2>Сервис Q&amp;A</h2>
+      <p>Отдельный процесс; вызывает каталог по HTTP. Своего Swagger с одним методом.</p>
+      <div class="port">http://127.0.0.1:8018</div>
+      <a class="btn" href="http://127.0.0.1:8018/docs">Swagger UI Q&amp;A</a>
+    </section>
+    <section class="card">
+      <span class="badge">Applications</span>
+      <h2>Сервис заявок</h2>
+      <p>Отдельный процесс и отдельная SQLite заявок.</p>
+      <div class="port">http://127.0.0.1:8019</div>
+      <a class="btn" href="http://127.0.0.1:8019/docs">Swagger UI заявок</a>
+    </section>
+  </div>
+  <div class="note">
+    Общий интерфейс: <a href="http://127.0.0.1:8020/">http://127.0.0.1:8020/</a>.
+    Gateway — это ещё не объединение кода: в PZ9 сервисы станут единой кодовой базой с одним Swagger.
+  </div>
+</main>
+</body>
+</html>

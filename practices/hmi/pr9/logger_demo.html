@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>ПЗ№9 — js-Logger: уровни логирования</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0f172a;color:#e5e7eb;font:14px/1.5 'Segoe UI',Arial,sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:24px}
+  h1{font-size:22px;margin:0 0 6px;color:#f8fafc}
+  .sub{color:#94a3b8;margin-bottom:18px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  button{border:0;border-radius:6px;padding:8px 14px;font-weight:700;cursor:pointer;color:#fff}
+  .b1{background:#0284c7}.b2{background:#16a34a}.b3{background:#d97706}.b4{background:#dc2626}
+  .filters{display:flex;gap:16px;align-items:center;margin:10px 0 12px;color:#cbd5e1;font-size:13px}
+  .filters label{display:flex;gap:5px;align-items:center}
+  .console{background:#0b1220;border:1px solid #1e293b;border-radius:8px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+  .console-head{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#111827;border-bottom:1px solid #1e293b;color:#94a3b8;font-size:12px}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .red{background:#ef4444}.yellow{background:#f59e0b}.green{background:#22c55e}
+  .console-body{height:330px;overflow:auto;padding:10px 12px;font-family:Consolas,'Courier New',monospace;font-size:12.5px}
+  .line{padding:4px 0;border-bottom:1px solid #111c30;white-space:pre-wrap}
+  .t{color:#64748b;margin-right:8px}
+  .DEBUG{color:#93c5fd}.INFO{color:#86efac}.WARN{color:#fbbf24}.ERROR{color:#f87171}
+  .badge{display:inline-block;min-width:52px;font-weight:700;margin-right:8px}
+  .code{margin-top:18px;background:#111827;border:1px solid #1e293b;border-radius:8px;padding:14px 16px;font-family:Consolas,monospace;font-size:12.5px;color:#cbd5e1;white-space:pre-wrap}
+  .code b{color:#7dd3fc}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>js-Logger: демонстрация уровней логирования</h1>
+  <div class="sub">Практическое занятие №9 — добавление log-файла к проекту. Сообщения выводятся в консоль браузера и в панель на странице.</div>
+  <div class="toolbar">
+    <button class="b1" onclick="emit('debug')">Logger.debug()</button>
+    <button class="b2" onclick="emit('info')">Logger.info()</button>
+    <button class="b3" onclick="emit('warn')">Logger.warn()</button>
+    <button class="b4" onclick="emit('error')">Logger.error()</button>
+  </div>
+  <div class="filters">
+    <span>Показывать:</span>
+    <label><input type="checkbox" checked data-level="DEBUG"> Debug</label>
+    <label><input type="checkbox" checked data-level="INFO"> Info</label>
+    <label><input type="checkbox" checked data-level="WARN"> Warnings</label>
+    <label><input type="checkbox" checked data-level="ERROR"> Errors</label>
+  </div>
+  <div class="console">
+    <div class="console-head"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span> Console — ResiliLib / logger demo</div>
+    <div class="console-body" id="consoleBody"></div>
+  </div>
+</div>
+<script src="logger_lite.js"></script>
+<script>
+  var visible = { DEBUG: true, INFO: true, WARN: true, ERROR: true };
+  var records = [];
+  var body = document.getElementById('consoleBody');
+
+  function render() {
+    body.innerHTML = '';
+    records.forEach(function (r) {
+      if (!visible[r.name]) return;
+      var line = document.createElement('div');
+      line.className = 'line ' + r.name;
+      line.innerHTML = '<span class="t">' + r.time.toLocaleTimeString('ru-RU', { hour12: false }) + '</span>' +
+        '<span class="badge">' + r.name + '</span>' + r.text;
+      body.appendChild(line);
+    });
+    body.scrollTop = body.scrollHeight;
+  }
+
+  Logger.onRecord(function (r) {
+    records.push(r);
+    render();
+  });
+
+  document.querySelectorAll('.filters input').forEach(function (cb) {
+    cb.addEventListener('change', function () {
+      visible[cb.dataset.level] = cb.checked;
+      render();
+    });
+  });
+
+  function emit(kind) {
+    if (kind === 'debug') Logger.debug('Открыт экран каталога публикаций');
+    if (kind === 'info') Logger.info('Выполнен гибридный поиск: HNSW + FTS / RRF');
+    if (kind === 'warn') Logger.warn('Similarity Threshold снижен до 0.62');
+    if (kind === 'error') Logger.error('Ошибка загрузки PDF: timeout 2500 ms');
+  }
+
+  Logger.useDefaults();
+  Logger.debug('Открыт экран каталога публикаций');
+  Logger.info('Выполнен гибридный поиск: HNSW + FTS / RRF');
+  Logger.debug('Найдено публикаций: 24, сортировка по RRF');
+  Logger.warn('Similarity Threshold снижен до 0.62');
+  Logger.info('Пользователь открыл карточку публикации #1');
+  Logger.debug('Запрошен PDF: article_1.pdf, страница 14');
+  Logger.error('Ошибка загрузки PDF: timeout 2500 ms');
+  Logger.warn('Circuit Breaker переключил поиск в FTS-fallback');
+  Logger.info('Ответ RAG-контура сформирован за 2.4 с');
+</script>
+</body>
+</html>

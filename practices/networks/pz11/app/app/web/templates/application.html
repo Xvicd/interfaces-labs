@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Заявка в фонд — ResiliLib{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="/">Каталог</a> <span>/</span> Заявка</div>
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Диалог Д1</div>
+    <h1>Заявка на добавление публикации</h1>
+    <p>Заполните метаданные и укажите PDF-файл. Форма отправляется на сервер и валидируется сценарием.</p>
+  </div>
+</div>
+
+<section class="panel form-panel">
+  {% if errors %}
+    <div class="alert">
+      {% for error in errors %}<div>{{ error }}</div>{% endfor %}
+    </div>
+  {% endif %}
+  <form method="post" action="/applications" class="form-page">
+    <div class="form-grid">
+      <div class="field full">
+        <label for="title">Заглавие статьи *</label>
+        <input id="title" name="title" value="{{ form.title }}" placeholder="Полное название публикации" required>
+      </div>
+      <div class="field">
+        <label for="authors">Авторы *</label>
+        <input id="authors" name="authors" value="{{ form.authors }}" placeholder="Фамилия И.О., …" required>
+      </div>
+      <div class="field">
+        <label for="doi">DOI *</label>
+        <input id="doi" name="doi" value="{{ form.doi }}" placeholder="10.xxxx/…" required>
+      </div>
+      <div class="field full">
+        <label for="reason">Обоснование *</label>
+        <textarea id="reason" name="reason" placeholder="Почему публикация соответствует тематике фонда" required>{{ form.reason }}</textarea>
+      </div>
+      <div class="field full">
+        <label for="file_name">PDF-файл *</label>
+        <input id="file_name" name="file_name" value="{{ form.file_name or 'article.pdf' }}" placeholder="article.pdf" required>
+        <div class="hint">В демонстрационной версии достаточно указать имя PDF; в промышленной — загрузка в MinIO.</div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <a class="btn" href="/">Отмена</a>
+      <button class="btn primary" type="submit">Отправить заявку</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

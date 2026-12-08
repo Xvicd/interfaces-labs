@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LR2 — микросервисы ResiliLib</title>
+<style>
+:root{--navy:#0f172a;--blue:#2563eb;--muted:#64748b;--line:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:var(--navy);font:15px/1.5 "Segoe UI",Arial,sans-serif}
+header{background:linear-gradient(100deg,#0b1220,#16233b);color:#e2e8f0;padding:28px 34px}
+header h1{margin:0;font-size:25px}header p{margin:6px 0 0;color:#94a3b8;font-size:13px}
+main{max-width:1180px;margin:28px auto;padding:0 22px 44px}
+.intro{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;background:#eff6ff;color:var(--blue);font-size:11px;font-weight:700}
+.card h2{font-size:16px;margin:9px 0 4px}.card p{color:var(--muted);font-size:12.5px;min-height:42px}
+.port{font-family:Consolas,monospace;background:#f8fafc;border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:12px;display:inline-block}
+a.btn{display:block;text-align:center;margin-top:11px;background:var(--blue);color:#fff;text-decoration:none;padding:9px;border-radius:9px;font-weight:600;font-size:13px}
+.note{margin-top:18px;background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:10px;padding:12px 14px;font-size:12.5px}
+code{font-family:Consolas,monospace}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}}@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>LR2 — структура ResiliLib на микросервисах</h1><p>Пять изолированных сервисов, API Gateway и отдельная БД у каждого сервиса</p></header>
+<main>
+<div class="intro"><b>Как смотреть:</b> откройте Swagger любого сервиса, выполните запрос; затем проверьте тот же вызов через Gateway на <code>:8030</code>. У каждого сервиса своя SQLite/схема, прямых внешних ключей между БД нет.</div>
+<div class="grid">
+<section class="card"><span class="badge">IAM</span><h2>Аутентификация</h2><p>Пользователи, роли, demo-вход. Схема <code>resilib_iam_db</code>.</p><div class="port">:8031</div><a class="btn" href="http://127.0.0.1:8031/docs">Swagger IAM</a></section>
+<section class="card"><span class="badge">Catalog</span><h2>Каталог</h2><p>Публикации, авторы, рубрики. Схема <code>resilib_catalog_db</code>.</p><div class="port">:8032</div><a class="btn" href="http://127.0.0.1:8032/docs">Swagger Catalog</a></section>
+<section class="card"><span class="badge">Q&amp;A</span><h2>Поиск и ответы</h2><p>RAG-контур; вызывает каталог по HTTP. Схема <code>resilib_rag_db</code>.</p><div class="port">:8033</div><a class="btn" href="http://127.0.0.1:8033/docs">Swagger Q&amp;A</a></section>
+<section class="card"><span class="badge">Applications</span><h2>Заявки</h2><p>Заявки в фонд. Схема <code>resilib_review_db</code>.</p><div class="port">:8034</div><a class="btn" href="http://127.0.0.1:8034/docs">Swagger Applications</a></section>
+<section class="card"><span class="badge">Ingestion</span><h2>Загрузка PDF</h2><p>Регистрация PDF-заданий. Схема <code>resilib_ingestion_db</code>.</p><div class="port">:8035</div><a class="btn" href="http://127.0.0.1:8035/docs">Swagger Ingestion</a></section>
+<section class="card"><span class="badge">Gateway</span><h2>Единая точка входа</h2><p>Проксирует <code>/api/v1/…</code> в пять сервисов и показывает их документацию.</p><div class="port">:8030</div><a class="btn" href="http://127.0.0.1:8030/docs">Документация Gateway</a></section>
+</div>
+<div class="note">Запуск: <code>cd practices/networks/lr2/app && python run_all.py</code>. Порты 8030–8035 не конфликтуют с PZ7–PZ11.</div>
+</main>
+</body>
+</html>
